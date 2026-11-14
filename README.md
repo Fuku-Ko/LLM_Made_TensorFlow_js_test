@@ -41,7 +41,7 @@ jsの中に、以下の3つのファイルを作成してください。
 
 
    papaparse.min.js:
-   https://cdn.jsdelivr.net/npm/papaparse@5.7.0/papaparse.min.js
+   https://cdn.jsdelivr.net/npm/papaparse@5.7.1/papaparse.min.js
 
 
 
