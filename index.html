@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>お手軽機械学習 1.0.5</title>
-    <!-- 完全オフライン対応 of ニューラルネットワーク風SVGファビコン -->
+    <title>お手軽機械学習 1.1.0</title>
+    <!-- 完全オフライン対応のニューラルネットワーク風SVGファビコン -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e293b'/%3E%3Cline x1='8' y1='10' x2='16' y2='6' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='10' x2='16' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='22' x2='16' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='22' x2='16' y2='26' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='6' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='16' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='26' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='10' r='3' fill='%23c084fc'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23c084fc'/%3E%3Ccircle cx='16' cy='6' r='3' fill='%23818cf8'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23818cf8'/%3E%3Ccircle cx='16' cy='26' r='3' fill='%23818cf8'/%3E%3Ccircle cx='24' cy='16' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
 
     <!-- ピュアCSSスタイリング（完全1列レイアウト＆フラットダークテーマ） -->
@@ -682,6 +682,7 @@
                                 <th>学習率</th>
                                 <th>バッチ</th>
                                 <th>エポック</th>
+                                <th style="color: #22d3ee;">検証 MAE</th>
                                 <th style="color: #34d399;">テスト MAE</th>
                                 <th style="color: #c084fc;">テスト R²</th>
                                 <th>状態</th>
@@ -742,7 +743,7 @@
                 <div class="chart-box">
                     <div class="chart-header">
                         <span>損失推移</span>
-                        <span style="color: #06b6d4; font-size: 0.8rem;">対数軸</span>
+                        <span style="color: #06b6d4; font-size: 0.8rem;">対数軸（太線: 平均 / 細線: 各Fold）</span>
                     </div>
                     <div class="chart-container">
                         <canvas id="lossChart"></canvas>
@@ -1077,7 +1078,7 @@
                                     ① 1エポック内でK個のモデルが順番に（直列に）1巡学習する
                                 </div>
                                 <div style="font-size: 0.83rem; color: #cbd5e1; line-height: 1.5;">
-                                    「Epoch 1」の間に、<strong>Model 1からModel Kまでの全モデルがそれぞれの担当Trainデータで順番に1巡</strong>します。本アプリでは全モデルの1巡が終わった時点で進捗バーが1エポック分進み、K個のLossの平均値がグラフに記録されます。
+                                    「Epoch 1」の間に、<strong>Model 1からModel Kまでの全モデルがそれぞれの担当Trainデータで順番に1巡</strong>します。本アプリでは全モデルの1巡が終わった時点で進捗バーが1エポック分進み、各FoldのLoss（薄い線）とK個の平均値（太い線）がグラフに記録されます。
                                 </div>
                             </div>
 
@@ -1277,7 +1278,7 @@
                             ニューラルネットワークには、逆誤差伝播法による訓練で自動更新される<strong>「内部パラメータ（重み・バイアス）」</strong>と、学習前に人間側で決めなければならない<strong>「ハイパーパラメータ（学習率・バッチサイズ・最適化器・エポック数など）」</strong>が存在します。
                         </p>
                         <p class="concept-text">
-                            例えば学習率が高すぎると損失関数が発散し、低すぎると局所解に停滞します。ハイパーパラメータの組み合わせによってモデルの汎化性能は劇的に変化します。本アプリの<strong>自動最適化モード</strong>は、複数の候補設定を自動的に順次試行し、隔離されたテストデータに対する<strong>MAE（平均絶対誤差）が最も小さい最良モデルを自動的に選抜</strong>します。
+                            例えば学習率が高すぎると損失関数が発散し、低すぎると局所解に停滞します。ハイパーパラメータの組み合わせによってモデルの汎化性能は劇的に変化します。本アプリの<strong>自動最適化モード</strong>は、複数の候補設定を自動的に順次試行し、交差検証の<strong>検証データ（Val）に対するMAE（平均絶対誤差）が最も小さい最良モデルを自動的に選抜</strong>した上で、隔離されたテストデータで最終評価します。
                         </p>
                         <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px;">
                             <div style="background-color: #1e293b; border-radius: 6px; padding: 10px 14px; font-size: 0.85rem; color: #cbd5e1;">
@@ -1477,11 +1478,11 @@
                         <div style="display: flex; flex-direction: column; gap: 10px; margin: 12px 0;">
                             <div style="background-color: rgba(30, 41, 59, 0.7); border-left: 4px solid #818cf8; border-radius: 4px 8px 8px 4px; padding: 10px 14px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.6;">
                                 <strong style="color: #a5b4fc;">Step 1: データの中心化と回転（無相関化）</strong><br>
-                                データを平均重心 $\mu$ だけ平行移動し、データの分散が最大となる直交軸（主成分軸 $U$）へ回転させます。これにより、変数間の斜めの相関関係が綺麗に解消されます。
+                                データを平均重心 μ だけ平行移動し、データの分散が最大となる直交軸（主成分軸 U）へ回転させます。これにより、変数間の斜めの相関関係が綺麗に解消されます。
                             </div>
                             <div style="background-color: rgba(30, 41, 59, 0.7); border-left: 4px solid #06b6d4; border-radius: 4px 8px 8px 4px; padding: 10px 14px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.6;">
                                 <strong style="color: #22d3ee;">Step 2: 主成分ごとの標準偏差で割る（白色化: Whitening）</strong><br>
-                                各主成分軸の座標 $z_i$ を、その軸方向の標準偏差 $\sqrt{\lambda_i}$（固有値の平方根）で割り算します。よく広がる軸は縮小され、滅多に広がらない軸は引き伸ばされ、歪んだ楕円が<strong>「半径が均一な真円（超球面）」</strong>へと整形されます。
+                                各主成分軸の座標 z<sub>i</sub> を、その軸方向の標準偏差 √λ<sub>i</sub>（固有値の平方根）で割り算します。よく広がる軸は縮小され、滅多に広がらない軸は引き伸ばされ、歪んだ楕円が<strong>「半径が均一な真円（超球面）」</strong>へと整形されます。
                             </div>
                         </div>
 
@@ -1493,7 +1494,7 @@
                                 <span style="font-weight: 700; color: #22d3ee;">∑ ( z<sub>i</sub> / √λ<sub>i</sub> )<sup>2</sup></span>
                             </div>
                             <div style="font-size: 0.78rem; color: #94a3b8; margin-top: 6px; line-height: 1.5;">
-                                ※ 行列式を介していますが、本質は<strong>「白色化された無相関空間において、原点から測った単純なユークリッド距離」</strong>そのものです。
+                                ※ 逆行列を介していますが、本質は<strong>「白色化された無相関空間において、原点から測った単純なユークリッド距離」</strong>そのものです。
                             </div>
                         </div>
                     </div>
@@ -1584,7 +1585,7 @@
                 }
                 [M[i], M[maxRow]] = [M[maxRow], M[i]];
                 let pivot = M[i][i];
-                if (Math.abs(pivot) < 1e-12) pivot = 1e-12;
+                if (Math.abs(pivot) < 1e-12) pivot = pivot < 0 ? -1e-12 : 1e-12;
                 for (let j = 0; j < 2 * n; j++) M[i][j] /= pivot;
                 for (let k = 0; k < n; k++) {
                     if (k !== i) {
@@ -1596,8 +1597,9 @@
             return M.map(row => row.slice(n));
         }
 
-        // 訓練データからマハラノビス距離用のパラメータを算出
+        // 訓練データからマハラノビス距離用のパラメータを算出（標準化空間で正則化しスケール不変性を保証）
         function fitMahalanobis(X) {
+            if (!X || X.length <= 1 || !X[0]) return null;
             const n = X.length;
             const p = X[0].length;
             if (n <= p || p === 0) return null;
@@ -1605,30 +1607,43 @@
             for (let i = 0; i < n; i++) { for (let j = 0; j < p; j++) means[j] += X[i][j]; }
             for (let j = 0; j < p; j++) means[j] /= n;
 
+            const stds = Array(p).fill(0);
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < p; j++) stds[j] += Math.pow(X[i][j] - means[j], 2);
+            }
+            for (let j = 0; j < p; j++) {
+                stds[j] = Math.sqrt(stds[j] / (n - 1));
+                if (!Number.isFinite(stds[j]) || stds[j] < 1e-12) stds[j] = 1;
+            }
+
             const cov = Array.from({ length: p }, () => Array(p).fill(0));
             for (let i = 0; i < n; i++) {
                 for (let j = 0; j < p; j++) {
-                    for (let k = 0; k < p; k++) cov[j][k] += (X[i][j] - means[j]) * (X[i][k] - means[k]);
+                    const zj = (X[i][j] - means[j]) / stds[j];
+                    for (let k = 0; k < p; k++) {
+                        const zk = (X[i][k] - means[k]) / stds[k];
+                        cov[j][k] += zj * zk;
+                    }
                 }
             }
             for (let j = 0; j < p; j++) {
                 for (let k = 0; k < p; k++) {
                     cov[j][k] /= (n - 1);
-                    if (j === k) cov[j][k] += 1e-4;
+                    if (j === k) cov[j][k] += 1e-6;
                 }
             }
             const invCov = invertMatrix(cov);
             let maxDist = 0;
             for (let i = 0; i < n; i++) {
-                const dist = calculateMahalanobis(X[i], means, invCov);
+                const dist = calculateMahalanobis(X[i], means, invCov, stds);
                 if (dist > maxDist) maxDist = dist;
             }
-            return { means, invCov, threshold: maxDist * 1.05 };
+            return { means, stds, invCov, threshold: maxDist * 1.05 };
         }
 
-        function calculateMahalanobis(x, means, invCov) {
+        function calculateMahalanobis(x, means, invCov, stds = null) {
             const p = x.length;
-            const diff = x.map((v, i) => v - means[i]);
+            const diff = x.map((v, i) => (v - means[i]) / (stds ? (stds[i] || 1) : 1));
             let distSq = 0;
             for (let i = 0; i < p; i++) {
                 let temp = 0;
@@ -1664,7 +1679,7 @@
 
             let sources = selectedVal === 'online' ? {
                 tf: 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',
-                chart: 'https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.js',
+                chart: 'https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.js',
                 papa: 'https://cdn.jsdelivr.net/npm/papaparse@5.7.1/papaparse.min.js'
             } : {
                 tf: 'js/tf.min.js', chart: 'js/chart.umd.js', papa: 'js/papaparse.min.js'
@@ -1710,7 +1725,7 @@
         let paramModelInput, loadedModelName, modelDropArea, modelMetaInfo, modelMetaK, modelMetaTarget, modelMetaFeaturesCount, modelMetaFeaturesList;
         let inferencePlaceholder, inferenceFormArea, dynamicInputsContainer, predictedResult, predResultTitle, targetUnitLabel;
         let modelParamsDetails, modelParamsGrid;
-        let lossChart, predChart, residualChart, residualStatsLabel, lossScaleNote, valLossScaleNote, predChartSubtitle;
+        let lossChart, predChart, residualChart, residualStatsLabel, predChartSubtitle;
 
         let loadedCSVData = null;
         let loadedTrainCSVData = null;
@@ -1759,7 +1774,7 @@
             epochProgressText = document.getElementById('epochProgressText'); progressBar = document.getElementById('progressBar'); architectureInputs = document.getElementById('architectureInputs');
             numTrainSamples = document.getElementById('numTrainSamples'); numTestSamples = document.getElementById('numTestSamples'); skippedDataInfo = document.getElementById('skippedDataInfo');
             statLoss = document.getElementById('statLoss'); statValLoss = document.getElementById('statValLoss'); statMae = document.getElementById('statMae'); statR2 = document.getElementById('statR2');
-            residualStatsLabel = document.getElementById('residualStatsLabel'); lossScaleNote = document.getElementById('lossScaleNote'); valLossScaleNote = document.getElementById('valLossScaleNote'); predChartSubtitle = document.getElementById('predChartSubtitle');
+            residualStatsLabel = document.getElementById('residualStatsLabel'); predChartSubtitle = document.getElementById('predChartSubtitle');
 
             exportArea = document.getElementById('exportArea'); exportModelBtn = document.getElementById('exportModelBtn'); exportAllTunedBtn = document.getElementById('exportAllTunedBtn'); exportHistoryBtn = document.getElementById('exportHistoryBtn');
             paramModelInput = document.getElementById('paramModelInput'); loadedModelName = document.getElementById('loadedModelName'); modelDropArea = document.getElementById('modelDropArea');
@@ -1970,12 +1985,12 @@
             if (!counts) counts = getColumnNumericCounts(headers);
             const currentTarget = mapTargetCol.value;
             mapFeatureCols.innerHTML = '';
-            headers.forEach(header => {
+            headers.forEach((header, idx) => {
                 if (header === currentTarget) return;
                 const div = document.createElement('div'); div.className = 'feature-item';
                 const isNumeric = counts[header] > 0;
-                const input = document.createElement('input'); input.type = 'checkbox'; input.value = header; input.id = `feat_${header}`;
-                const label = document.createElement('label'); label.htmlFor = `feat_${header}`;
+                const input = document.createElement('input'); input.type = 'checkbox'; input.value = header; input.id = `feat_${idx}`;
+                const label = document.createElement('label'); label.htmlFor = `feat_${idx}`;
 
                 if (isNumeric) {
                     input.checked = true;
@@ -2001,6 +2016,52 @@
                 : "入力層: 未選択";
         }
 
+        function sanitizeLogLoss(val) {
+            return (Number.isFinite(val) && val > 0) ? val : null;
+        }
+
+        function buildLossChartDatasets(activeFolds) {
+            const isKFold = activeFolds > 1;
+            const datasets = [
+                {
+                    label: isKFold ? '訓練データ (平均)' : '訓練データ',
+                    data: [], borderColor: '#818cf8', backgroundColor: '#818cf8',
+                    borderWidth: 3.5, fill: false, pointRadius: 0, order: 1,
+                    foldGroup: 'train', isFoldLine: false
+                },
+                {
+                    label: isKFold ? '検証データ (平均)' : '検証データ',
+                    data: [], borderColor: '#22d3ee', backgroundColor: '#22d3ee',
+                    borderWidth: 3.5, fill: false, pointRadius: 0, order: 1,
+                    foldGroup: 'val', isFoldLine: false
+                }
+            ];
+            if (isKFold) {
+                for (let f = 0; f < activeFolds; f++) {
+                    datasets.push({
+                        label: `訓練 Fold ${f + 1}`,
+                        data: [], borderColor: 'rgba(129, 140, 248, 0.25)',
+                        borderWidth: 1.2, fill: false, pointRadius: 0, order: 2,
+                        foldGroup: 'train', isFoldLine: true
+                    });
+                }
+                for (let f = 0; f < activeFolds; f++) {
+                    datasets.push({
+                        label: `検証 Fold ${f + 1}`,
+                        data: [], borderColor: 'rgba(34, 211, 238, 0.25)',
+                        borderWidth: 1.2, fill: false, pointRadius: 0, order: 2,
+                        foldGroup: 'val', isFoldLine: true
+                    });
+                }
+            }
+            return datasets;
+        }
+
+        function configureLossChartDatasets(activeFolds) {
+            lossChart.data.labels = [];
+            lossChart.data.datasets = buildLossChartDatasets(activeFolds);
+        }
+
         function setupCharts() {
             const lossCtx = document.getElementById('lossChart').getContext('2d');
             const predCtx = document.getElementById('predChart').getContext('2d');
@@ -2010,14 +2071,58 @@
                 type: 'line',
                 data: {
                     labels: [],
-                    datasets: [
-                        { label: '訓練データ', data: [], borderColor: '#818cf8', borderWidth: 4, fill: false, pointRadius: 0, z: 10 },
-                        { label: '検証データ', data: [], borderColor: '#22d3ee', borderWidth: 4, fill: false, pointRadius: 0, z: 10 }
-                    ]
+                    datasets: buildLossChartDatasets(1)
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 14 } } } },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94a3b8',
+                                font: { size: 14 },
+                                filter: (item, data) => !data.datasets[item.datasetIndex]?.isFoldLine
+                            },
+                            onClick: (e, legendItem, legend) => {
+                                const chart = legend.chart;
+                                const idx = legendItem.datasetIndex;
+                                const targetGroup = chart.data.datasets[idx]?.foldGroup;
+                                const nextVisible = !chart.isDatasetVisible(idx);
+                                chart.data.datasets.forEach((ds, i) => {
+                                    if (i === idx || (targetGroup && ds.foldGroup === targetGroup)) {
+                                        chart.setDatasetVisibility(i, nextVisible);
+                                    }
+                                });
+                                chart.update();
+                            }
+                        },
+                        tooltip: {
+                            filter: (ctx) => !ctx.dataset.isFoldLine,
+                            callbacks: {
+                                afterBody: (items) => {
+                                    if (!items || items.length === 0) return [];
+                                    const chart = items[0].chart;
+                                    const epIdx = items[0].dataIndex;
+                                    const lines = [];
+                                    const fmtGroup = (groupKey, title) => {
+                                        const vals = [];
+                                        let fNum = 0;
+                                        chart.data.datasets.forEach((ds, i) => {
+                                            if (ds.isFoldLine && ds.foldGroup === groupKey && chart.isDatasetVisible(i)) {
+                                                fNum++;
+                                                const v = ds.data[epIdx];
+                                                if (Number.isFinite(v)) vals.push(`F${fNum}:${v.toFixed(4)}`);
+                                            }
+                                        });
+                                        if (vals.length > 0) lines.push(`${title}: ${vals.join(', ')}`);
+                                    };
+                                    fmtGroup('train', '訓練 Fold別');
+                                    fmtGroup('val', '検証 Fold別');
+                                    return lines;
+                                }
+                            }
+                        }
+                    },
                     scales: {
                         x: { grid: { color: '#33415530' }, ticks: { color: '#94a3b8' }, title: { display: true, text: 'エポック数', color: '#94a3b8' } },
                         y: { type: 'logarithmic', grid: { color: '#33415530' }, ticks: { color: '#94a3b8' }, title: { display: true, text: '損失', color: '#94a3b8' } }
@@ -2112,10 +2217,12 @@
 
         function buildModel(inputDim, optName, lr, seed = null) {
             const model = tf.sequential();
-            const initOpts = seed !== null ? { seed: (seed & 0xFFFFFFFF) } : undefined;
-            model.add(tf.layers.dense({ inputShape: [inputDim], units: 32, activation: 'relu', kernelInitializer: seed !== null ? tf.initializers.glorotNormal(initOpts) : 'glorotNormal' }));
-            model.add(tf.layers.dense({ units: 16, activation: 'relu', kernelInitializer: seed !== null ? tf.initializers.glorotNormal(initOpts) : 'glorotNormal' }));
-            model.add(tf.layers.dense({ units: 1, activation: 'linear', kernelInitializer: seed !== null ? tf.initializers.glorotNormal(initOpts) : 'glorotNormal' }));
+            const makeInit = (offset) => seed !== null
+                ? tf.initializers.glorotNormal({ seed: ((seed + offset) >>> 0) })
+                : 'glorotNormal';
+            model.add(tf.layers.dense({ inputShape: [inputDim], units: 32, activation: 'relu', kernelInitializer: makeInit(1) }));
+            model.add(tf.layers.dense({ units: 16, activation: 'relu', kernelInitializer: makeInit(2) }));
+            model.add(tf.layers.dense({ units: 1, activation: 'linear', kernelInitializer: makeInit(3) }));
             let optimizer; const rate = parseFloat(lr);
             if (optName === 'adam') optimizer = tf.train.adam(rate);
             else if (optName === 'sgd') optimizer = tf.train.sgd(rate);
@@ -2154,19 +2261,20 @@
         // データセットの初期化・単一固定分割（最適化時も最初に1回だけ実行）
         function prepareDatasets(rng) {
             const source = paramSourceType.value;
+            let uploadMode = 'single';
             let rawTrainRows = [], rawTestRows = [];
             let selectedFeatures = ["Feature_1", "Feature_2", "Feature_3"];
             let targetCol = "Target_y";
             let skippedRowsCount = 0, missingValuesCount = 0;
 
             if (source === 'simulation') {
-                const samples = parseInt(paramSamples.value);
+                const samples = parseInt(paramSamples.value, 10);
                 const inputs = [], targets = [];
                 for (let i = 0; i < samples; i++) {
                     const f1 = 3 + rng() * 6, f2 = 1 + rng() * 34, f3 = 1 + rng() * 11, noise = (rng() - 0.5) * 4;
                     inputs.push([f1, f2, f3]); targets.push([Math.max(5, Math.min(100, (5.2 * f1) - (0.4 * f2) - (0.6 * f3) + 15 + noise))]);
                 }
-                const ratio = parseInt(paramSplit.value) / 100;
+                const ratio = parseInt(paramSplit.value, 10) / 100;
                 const indices = Array.from({ length: samples }, (_, i) => i);
                 seededShuffle(indices, rng);
                 const trainSize = Math.floor(samples * ratio);
@@ -2176,7 +2284,7 @@
                     else rawTestRows.push({ x: inputs[idx], y: targets[idx][0] });
                 }
             } else {
-                const mode = document.querySelector('input[name="csvUploadMode"]:checked').value;
+                uploadMode = document.querySelector('input[name="csvUploadMode"]:checked').value;
                 selectedFeatures = Array.from(mapFeatureCols.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
                 targetCol = mapTargetCol.value;
 
@@ -2204,10 +2312,10 @@
                     return rows;
                 };
 
-                if (mode === 'single') {
+                if (uploadMode === 'single') {
                     if (!loadedCSVData) throw new Error("CSVファイルがアップロードされていません");
                     const validRows = parseRowList(loadedCSVData);
-                    const ratio = parseInt(paramSplit.value) / 100;
+                    const ratio = parseInt(paramSplit.value, 10) / 100;
                     const indices = Array.from({ length: validRows.length }, (_, i) => i);
                     seededShuffle(indices, rng);
                     const trainSize = Math.floor(validRows.length * ratio);
@@ -2221,7 +2329,9 @@
                     rawTestRows = parseRowList(loadedTestCSVData);
                 }
             }
-            return { rawTrainRows, rawTestRows, selectedFeatures, targetCol, missingValuesCount, skippedRowsCount };
+            if (rawTrainRows.length < 2) throw new Error("有効な訓練データが2件以上必要です");
+            if (rawTestRows.length < 1) throw new Error("有効なテストデータが1件以上必要です");
+            return { rawTrainRows, rawTestRows, selectedFeatures, targetCol, missingValuesCount, skippedRowsCount, source, uploadMode };
         }
 
         // 単一ハイパーパラメータ構成での訓練実行エンジン
@@ -2230,11 +2340,19 @@
             const { opt, lr, batch, epochs, k, normalize, seed } = hyperParams;
             const numFeatures = selectedFeatures.length;
             const useKFold = k > 1;
+            const activeFolds = useKFold ? k : 1;
+
+            if (useKFold && rawTrainRows.length < k) {
+                throw new Error(`訓練データ数(${rawTrainRows.length}件)が分割数K(${k})を下回っています`);
+            }
+            if (!useKFold && rawTrainRows.length < 2) {
+                throw new Error("ホールドアウト検証には訓練データが2件以上必要です");
+            }
 
             let foldTrainXs = [], foldTrainYs = [], foldValXs = [], foldValYs = [], foldTestXs = [];
             const foldStats = [];
 
-            // 各説明変数の全訓練データにおける有効値平均（万が一のFold偏り時の安全なフォールバック用）
+            // 各説明変数の全訓練データにおける有効値平均（万が一のFold偏り時の安全なフォールバック・全体統計用）
             const globalTrainSums = Array(numFeatures).fill(0), globalTrainCounts = Array(numFeatures).fill(0);
             for (const r of rawTrainRows) {
                 for (let j = 0; j < numFeatures; j++) {
@@ -2256,7 +2374,7 @@
                         if (i >= valStart && i < valEnd) rawFoldVal.push(rawTrainRows[idx]);
                         else rawFoldTrain.push(rawTrainRows[idx]);
                     }
-                    // 欠損値補完（Foldごとの平均。数値が1個以上ある場合のみ算出、0個時は全訓練平均フォールバック）
+                    // 欠損値補完（Foldごとの訓練データ平均。数値が1個以上ある場合のみ算出、0個時は全訓練平均フォールバック）
                     const sums = Array(numFeatures).fill(0), counts = Array(numFeatures).fill(0);
                     for (const r of rawFoldTrain) {
                         for (let j = 0; j < numFeatures; j++) { if (Number.isFinite(r.x[j])) { sums[j] += r.x[j]; counts[j]++; } }
@@ -2271,7 +2389,7 @@
                     foldTestXs.push(rawTestRows.map(impute));
                 }
             } else {
-                const valSize = Math.max(1, Math.floor(rawTrainRows.length * 0.2));
+                const valSize = Math.min(rawTrainRows.length - 1, Math.max(1, Math.floor(rawTrainRows.length * 0.2)));
                 const indices = Array.from({ length: rawTrainRows.length }, (_, i) => i);
                 seededShuffle(indices, rng);
                 const rawFoldTrain = [], rawFoldVal = [];
@@ -2294,7 +2412,11 @@
                 foldTestXs.push(rawTestRows.map(impute));
             }
 
-            const allTrainData = foldTrainXs[0];
+            // K-Fold時は全訓練データ（rawTrainRows全体）を使用、K=1時は学習サブセットを使用
+            const allTrainData = useKFold
+                ? rawTrainRows.map(r => r.x.map((v, j) => Number.isFinite(v) ? v : globalTrainMeans[j]))
+                : foldTrainXs[0];
+
             const globalMeans = Array(numFeatures).fill(0), globalMins = Array(numFeatures).fill(Infinity), globalMaxs = Array(numFeatures).fill(-Infinity);
             for (const row of allTrainData) {
                 for (let j = 0; j < numFeatures; j++) {
@@ -2306,119 +2428,145 @@
             for (let j = 0; j < numFeatures; j++) globalMeans[j] /= allTrainData.length;
 
             const models = [], tensors = [];
-            const activeFolds = useKFold ? k : 1;
-
-            for (let f = 0; f < activeFolds; f++) {
-                let tX = foldTrainXs[f], vX = foldValXs[f], tY = foldTrainYs[f], vY = foldValYs[f];
-                if (normalize) {
-                    const normX = fitTransform(tX); tX = normX.standardized; vX = transform(vX, normX.means, normX.stds);
-                    const normY = fitTransform(tY); tY = normY.standardized; vY = transform(vY, normY.means, normY.stds);
-                    foldStats.push({ xMeans: normX.means, xStds: normX.stds, yMeans: normY.means, yStds: normY.stds });
-                } else foldStats.push(null);
-
-                const mSeed = seed !== null ? ((seed + (f + 1) * 1000) >>> 0) : null;
-                models.push(buildModel(numFeatures, opt, lr, mSeed));
-                tensors.push({ xs: tf.tensor2d(tX), ys: tf.tensor2d(tY), valXs: tf.tensor2d(vX), valYs: tf.tensor2d(vY) });
-            }
-
-            const lossHistory = [];
-            const foldIndicesList = foldTrainXs.map(x => Array.from({ length: x.length }, (_, i) => i));
-
-            for (let epoch = 0; epoch < epochs; epoch++) {
-                let epLoss = 0, epValLoss = 0;
+            try {
                 for (let f = 0; f < activeFolds; f++) {
-                    seededShuffle(foldIndicesList[f], rng);
-                    const idxTensor = tf.tensor1d(foldIndicesList[f], 'int32');
-                    const eXs = tf.gather(tensors[f].xs, idxTensor);
-                    const eYs = tf.gather(tensors[f].ys, idxTensor);
-                    idxTensor.dispose();
+                    let tX = foldTrainXs[f], vX = foldValXs[f], tY = foldTrainYs[f], vY = foldValYs[f];
+                    if (normalize) {
+                        const normX = fitTransform(tX); tX = normX.standardized; vX = transform(vX, normX.means, normX.stds);
+                        const normY = fitTransform(tY); tY = normY.standardized; vY = transform(vY, normY.means, normY.stds);
+                        foldStats.push({ xMeans: normX.means, xStds: normX.stds, yMeans: normY.means, yStds: normY.stds });
+                    } else foldStats.push(null);
 
-                    const hist = await models[f].fit(eXs, eYs, {
-                        epochs: 1, batchSize: batch, validationData: [tensors[f].valXs, tensors[f].valYs], verbose: 0, shuffle: false
-                    });
-                    eXs.dispose(); eYs.dispose();
-                    epLoss += hist.history.loss[0]; epValLoss += hist.history.val_loss[0];
+                    const mSeed = seed !== null ? ((seed + (f + 1) * 1000) >>> 0) : null;
+                    models.push(buildModel(numFeatures, opt, lr, mSeed));
+                    tensors.push({ xs: tf.tensor2d(tX), ys: tf.tensor2d(tY), valXs: tf.tensor2d(vX), valYs: tf.tensor2d(vY) });
                 }
-                const avgL = epLoss / activeFolds, avgVL = epValLoss / activeFolds;
-                lossHistory.push({ epoch: epoch + 1, trainLoss: avgL, valLoss: avgVL });
-                if (onEpochEnd) onEpochEnd(epoch + 1, epochs, avgL, avgVL);
+
+                const lossHistory = [];
+                const foldIndicesList = foldTrainXs.map(x => Array.from({ length: x.length }, (_, i) => i));
+
+                for (let epoch = 0; epoch < epochs; epoch++) {
+                    let epLoss = 0, epValLoss = 0;
+                    const foldTrainLosses = [], foldValLosses = [];
+                    for (let f = 0; f < activeFolds; f++) {
+                        seededShuffle(foldIndicesList[f], rng);
+                        const idxTensor = tf.tensor1d(foldIndicesList[f], 'int32');
+                        const eXs = tf.gather(tensors[f].xs, idxTensor);
+                        const eYs = tf.gather(tensors[f].ys, idxTensor);
+                        idxTensor.dispose();
+
+                        const hist = await models[f].fit(eXs, eYs, {
+                            epochs: 1, batchSize: batch, validationData: [tensors[f].valXs, tensors[f].valYs], verbose: 0, shuffle: false
+                        });
+                        eXs.dispose(); eYs.dispose();
+                        const fLoss = hist.history.loss[0];
+                        const fValLoss = hist.history.val_loss[0];
+                        foldTrainLosses.push(fLoss);
+                        foldValLosses.push(fValLoss);
+                        epLoss += fLoss;
+                        epValLoss += fValLoss;
+                    }
+                    const avgL = epLoss / activeFolds, avgVL = epValLoss / activeFolds;
+                    lossHistory.push({ epoch: epoch + 1, trainLoss: avgL, valLoss: avgVL, foldTrainLosses, foldValLosses });
+                    if (onEpochEnd) onEpochEnd(epoch + 1, epochs, avgL, avgVL, foldTrainLosses, foldValLosses);
+                }
+
+                // Out-of-Fold 検証データによる元スケール評価（自動最適化の選抜基準・テストデータ非接触）
+                const oofActuals = [], oofPreds = [];
+                for (let f = 0; f < activeFolds; f++) {
+                    const vPreds = tf.tidy(() => Array.from(models[f].predict(tensors[f].valXs).dataSync()).map(v => [v]));
+                    const finalVP = (normalize && foldStats[f]) ? inverseTransform(vPreds, foldStats[f].yMeans, foldStats[f].yStds) : vPreds;
+                    for (let i = 0; i < foldValYs[f].length; i++) {
+                        oofActuals.push(foldValYs[f][i][0]);
+                        oofPreds.push(finalVP[i][0]);
+                    }
+                }
+                const valMetrics = evalMetrics(oofActuals, oofPreds);
+
+                // テストデータによる最終評価
+                const actuals = rawTestRows.map(r => r.y);
+                const ensemblePreds = new Float32Array(actuals.length);
+
+                for (let f = 0; f < activeFolds; f++) {
+                    const preds = tf.tidy(() => {
+                        let testX = foldTestXs[f];
+                        if (normalize && foldStats[f]) testX = transform(testX, foldStats[f].xMeans, foldStats[f].xStds);
+                        return Array.from(models[f].predict(tf.tensor2d(testX)).dataSync()).map(v => [v]);
+                    });
+                    const finalP = (normalize && foldStats[f]) ? inverseTransform(preds, foldStats[f].yMeans, foldStats[f].yStds) : preds;
+                    for (let i = 0; i < actuals.length; i++) ensemblePreds[i] += finalP[i][0] / activeFolds;
+                }
+
+                const metrics = evalMetrics(actuals, ensemblePreds);
+                const mahalanobisParams = fitMahalanobis(allTrainData);
+
+                // シリアライズ
+                const serializedFolds = [];
+                for (let f = 0; f < activeFolds; f++) {
+                    const artifacts = await captureModelArtifacts(models[f]);
+                    serializedFolds.push({
+                        means: foldStats[f] ? foldStats[f].xMeans : null, stds: foldStats[f] ? foldStats[f].xStds : null,
+                        targetMeans: foldStats[f] ? foldStats[f].yMeans : null, targetStds: foldStats[f] ? foldStats[f].yStds : null,
+                        modelTopology: artifacts.modelTopology, weightSpecs: artifacts.weightSpecs, weightDataB64: arrayBufferToBase64(artifacts.weightData)
+                    });
+                }
+
+                const points = [], residuals = [];
+                for (let i = 0; i < actuals.length; i++) {
+                    points.push({ x: actuals[i], y: ensemblePreds[i] });
+                    residuals.push(ensemblePreds[i] - actuals[i]);
+                }
+
+                const totalSamples = rawTrainRows.length + rawTestRows.length;
+                const splitPct = (datasets.source === 'upload' && datasets.uploadMode === 'dual')
+                    ? Math.round((rawTrainRows.length / totalSamples) * 100)
+                    : parseInt(paramSplit.value, 10);
+
+                const pkg = {
+                    features: selectedFeatures, target: targetCol, normalize, globalMeans, globalMins, globalMaxs,
+                    k: activeFolds, mahalanobis: mahalanobisParams,
+                    trainingConfig: {
+                        seed: hyperParams.seed,
+                        trainSplitPercent: splitPct,
+                        uploadMode: datasets.source === 'upload' ? datasets.uploadMode : 'simulation',
+                        imputedMissingCount: datasets.missingValuesCount,
+                        skippedRowsCount: datasets.skippedRowsCount,
+                        kFold: activeFolds,
+                        normalize: normalize,
+                        optimizer: opt,
+                        learningRate: parseFloat(lr),
+                        batchSize: batch,
+                        epochs: epochs,
+                        sourceType: datasets.source,
+                        totalSamples: totalSamples,
+                        trainSamples: rawTrainRows.length,
+                        testSamples: rawTestRows.length,
+                        evaluatedValMetrics: valMetrics,
+                        evaluatedMetrics: metrics,
+                        trainedAt: new Date().toISOString()
+                    },
+                    folds: serializedFolds
+                };
+
+                return { pkg, metrics, valMetrics, lossHistory, points, residuals, actuals };
+            } finally {
+                // メモリ解放（例外発生時も確実にGPU/Tensorメモリを解放）
+                tensors.forEach(t => { t.xs.dispose(); t.ys.dispose(); t.valXs.dispose(); t.valYs.dispose(); });
+                models.forEach(m => m.dispose());
             }
-
-            // テストデータによる評価
-            const actuals = rawTestRows.map(r => r.y);
-            const ensemblePreds = new Float32Array(actuals.length);
-
-            for (let f = 0; f < activeFolds; f++) {
-                const preds = tf.tidy(() => {
-                    let testX = foldTestXs[f];
-                    if (normalize && foldStats[f]) testX = transform(testX, foldStats[f].xMeans, foldStats[f].xStds);
-                    return Array.from(models[f].predict(tf.tensor2d(testX)).dataSync()).map(v => [v]);
-                });
-                const finalP = (normalize && foldStats[f]) ? inverseTransform(preds, foldStats[f].yMeans, foldStats[f].yStds) : preds;
-                for (let i = 0; i < actuals.length; i++) ensemblePreds[i] += finalP[i][0] / activeFolds;
-            }
-
-            const metrics = evalMetrics(actuals, ensemblePreds);
-            const mahalanobisParams = fitMahalanobis(allTrainData);
-
-            // シリアライズ
-            const serializedFolds = [];
-            for (let f = 0; f < activeFolds; f++) {
-                const artifacts = await captureModelArtifacts(models[f]);
-                serializedFolds.push({
-                    means: foldStats[f] ? foldStats[f].xMeans : null, stds: foldStats[f] ? foldStats[f].xStds : null,
-                    targetMeans: foldStats[f] ? foldStats[f].yMeans : null, targetStds: foldStats[f] ? foldStats[f].yStds : null,
-                    modelTopology: artifacts.modelTopology, weightSpecs: artifacts.weightSpecs, weightDataB64: arrayBufferToBase64(artifacts.weightData)
-                });
-            }
-
-            // メモリ解放
-            tensors.forEach(t => { t.xs.dispose(); t.ys.dispose(); t.valXs.dispose(); t.valYs.dispose(); });
-            models.forEach(m => m.dispose());
-
-            const points = [], residuals = [];
-            for (let i = 0; i < actuals.length; i++) {
-                points.push({ x: actuals[i], y: ensemblePreds[i] });
-                residuals.push(ensemblePreds[i] - actuals[i]);
-            }
-
-            const pkg = {
-                features: selectedFeatures, target: targetCol, normalize, globalMeans, globalMins, globalMaxs,
-                k: activeFolds, mahalanobis: mahalanobisParams,
-                trainingConfig: {
-                    seed: hyperParams.seed,
-                    trainSplitPercent: parseInt(paramSplit.value),
-                    imputedMissingCount: datasets.missingValuesCount,
-                    skippedRowsCount: datasets.skippedRowsCount,
-                    kFold: activeFolds,
-                    normalize: normalize,
-                    optimizer: opt,
-                    learningRate: parseFloat(lr),
-                    batchSize: batch,
-                    epochs: epochs,
-                    sourceType: datasets.source,
-                    totalSamples: rawTrainRows.length + rawTestRows.length,
-                    trainSamples: rawTrainRows.length,
-                    testSamples: rawTestRows.length,
-                    evaluatedMetrics: metrics,
-                    trainedAt: new Date().toISOString()
-                },
-                folds: serializedFolds
-            };
-
-            return { pkg, metrics, lossHistory, points, residuals, actuals };
         }
 
         // 訓練または自動最適化のオーケストレーター
         async function runTrainingOrTuning(isTuningMode = false) {
             if (isTraining) return;
             const useSeed = paramUseSeed.checked;
-            const currentSeed = useSeed ? parseInt(paramSeedVal.value) || 42 : Math.floor(Math.random() * 100000);
-            const rng = createPRNG(currentSeed);
+            const parsedSeed = parseInt(paramSeedVal.value, 10);
+            const currentSeed = useSeed ? (Number.isNaN(parsedSeed) ? 42 : parsedSeed) : Math.floor(Math.random() * 100000);
+            const dataRng = createPRNG(currentSeed);
 
             let datasets;
             try {
-                datasets = prepareDatasets(rng);
+                datasets = prepareDatasets(dataRng);
             } catch (e) {
                 updateStatus(e.message, "error"); return;
             }
@@ -2437,29 +2585,38 @@
             } else skippedDataInfo.classList.add('hidden');
 
             const useKFold = paramKFold.checked;
-            const kVal = useKFold ? parseInt(paramK.value) : 1;
+            const kVal = useKFold ? parseInt(paramK.value, 10) : 1;
             const isNormalize = paramNormalize.checked;
 
             if (!isTuningMode) {
                 // 手動個別実行モード
                 tuningResultsPanel.classList.add('hidden');
+                exportAllTunedBtn.classList.add('hidden');
                 updateStatus("学習中...", "progress");
-                lossChart.data.labels = [];
-                lossChart.data.datasets[0].data = [];
-                lossChart.data.datasets[1].data = [];
+                configureLossChartDatasets(kVal);
 
                 const cfg = {
-                    opt: paramOptimizer.value, lr: paramLR.value, batch: parseInt(paramBatch.value),
-                    epochs: parseInt(paramEpochs.value), k: kVal, normalize: isNormalize, seed: useSeed ? currentSeed : null
+                    opt: paramOptimizer.value, lr: paramLR.value, batch: parseInt(paramBatch.value, 10),
+                    epochs: parseInt(paramEpochs.value, 10), k: kVal, normalize: isNormalize, seed: useSeed ? currentSeed : null
                 };
 
                 try {
-                    const res = await trainSingleConfig(cfg, datasets, rng, (ep, total, trL, valL) => {
+                    const trainRng = createPRNG((currentSeed ^ 0x9E3779B9) >>> 0);
+                    const res = await trainSingleConfig(cfg, datasets, trainRng, (ep, total, trL, valL, foldTrLs, foldValLs) => {
                         const pct = (ep / total) * 100;
                         progressBar.style.width = `${pct}%`;
                         epochProgressText.innerText = `Epoch ${ep} / ${total}`;
-                        statLoss.innerText = trL.toFixed(4); statValLoss.innerText = valL.toFixed(4);
-                        lossChart.data.labels.push(ep); lossChart.data.datasets[0].data.push(trL); lossChart.data.datasets[1].data.push(valL);
+                        statLoss.innerText = Number.isFinite(trL) ? trL.toFixed(4) : 'NaN';
+                        statValLoss.innerText = Number.isFinite(valL) ? valL.toFixed(4) : 'NaN';
+                        lossChart.data.labels.push(ep);
+                        lossChart.data.datasets[0].data.push(sanitizeLogLoss(trL));
+                        lossChart.data.datasets[1].data.push(sanitizeLogLoss(valL));
+                        if (kVal > 1) {
+                            for (let f = 0; f < kVal; f++) {
+                                lossChart.data.datasets[2 + f].data.push(sanitizeLogLoss(foldTrLs[f]));
+                                lossChart.data.datasets[2 + kVal + f].data.push(sanitizeLogLoss(foldValLs[f]));
+                            }
+                        }
                         lossChart.update('none');
                     });
                     finalizeTrainingUI(res);
@@ -2472,121 +2629,170 @@
                 }
 
             } else {
-                // 自動最適化モード
+                // 自動最適化モード（検証MAE選抜でテストリークを防止・全候補を同一Fold分割で公平比較）
                 tuningResultsPanel.classList.remove('hidden');
                 tuningTableBody.innerHTML = '';
+                exportAllTunedBtn.classList.add('hidden');
                 allTunedRuns = [];
                 updateStatus("最適化中...", "progress");
 
-                const searchType = paramSearchType.value;
-                const trialsLimit = parseInt(paramTuneTrials.value);
-                const tuneEpochs = parseInt(paramTuneEpochs.value);
+                try {
+                    const searchType = paramSearchType.value;
+                    const trialsLimit = parseInt(paramTuneTrials.value, 10);
+                    const tuneEpochs = parseInt(paramTuneEpochs.value, 10);
+                    const opts = ['adam', 'rmsprop', 'sgd'];
+                    const lrs = ['0.001', '0.005', '0.01', '0.0005'];
+                    const batches = [16, 32, 8, 64];
 
-                let candidateConfigs = [];
-                if (searchType === 'grid') {
-                    const opts = ['adam', 'rmsprop', 'sgd'];        // 3種類に増加
-                    const lrs = ['0.01', '0.005', '0.001', '0.0005']; // 4種類に増加
-                    const batches = [8, 16, 32, 64];                        // 4種類
-                    // 合計: 3 × 4 × 4 = 48通り存在するため、20回指定時も20通りすべて実行可能
-                    for (const o of opts) {
+                    // 全48通りを、少ない試行回数でも最適化器・学習率が偏りなく試される順序で生成
+                    let allCombos = [];
+                    for (const b of batches) {
                         for (const l of lrs) {
-                            for (const b of batches) {
-                                candidateConfigs.push({ opt: o, lr: l, batch: b, epochs: tuneEpochs, k: kVal, normalize: isNormalize, seed: useSeed ? currentSeed : null });
+                            for (const o of opts) {
+                                allCombos.push({ opt: o, lr: l, batch: b, epochs: tuneEpochs, k: kVal, normalize: isNormalize, seed: useSeed ? currentSeed : null });
                             }
                         }
                     }
-                    candidateConfigs = candidateConfigs.slice(0, trialsLimit);
-                } else {
-                    const opts = ['adam', 'sgd', 'rmsprop'];
-                    const lrs = ['0.01', '0.005', '0.001', '0.0005'];
-                    const batches = [8, 16, 32, 64];
-                    for (let i = 0; i < trialsLimit; i++) {
-                        const o = opts[Math.floor(rng() * opts.length)];
-                        const l = lrs[Math.floor(rng() * lrs.length)];
-                        const b = batches[Math.floor(rng() * batches.length)];
-                        candidateConfigs.push({ opt: o, lr: l, batch: b, epochs: tuneEpochs, k: kVal, normalize: isNormalize, seed: useSeed ? currentSeed : null });
+
+                    let candidateConfigs;
+                    if (searchType === 'grid') {
+                        candidateConfigs = allCombos.slice(0, trialsLimit);
+                    } else {
+                        // 無作為非復元抽出（同一組み合わせの重複試行を防止）
+                        const searchRng = createPRNG((currentSeed ^ 0x85EBCA6B) >>> 0);
+                        seededShuffle(allCombos, searchRng);
+                        candidateConfigs = allCombos.slice(0, trialsLimit);
                     }
+
+                    const trialSplitSeed = (currentSeed ^ 0x9E3779B9) >>> 0;
+                    let bestRun = null;
+                    let bestValMae = Infinity;
+                    let bestRowEl = null;
+
+                    for (let i = 0; i < candidateConfigs.length; i++) {
+                        const c = candidateConfigs[i];
+                        updateStatus(`自動探索中: 試行 ${i + 1} / ${candidateConfigs.length} Opt: ${c.opt}, LR: ${c.lr}, Batch: ${c.batch}...`, "progress");
+
+                        // 全試行で同一のFold分割・バッチシャッフル基準を使い公平比較
+                        const trialRng = createPRNG(trialSplitSeed);
+                        const res = await trainSingleConfig(c, datasets, trialRng, (ep, total) => {
+                            const totalProgress = ((i + (ep / total)) / candidateConfigs.length) * 100;
+                            progressBar.style.width = `${totalProgress}%`;
+                            epochProgressText.innerText = `試行 ${i + 1}/${candidateConfigs.length} Ep ${ep}/${total}`;
+                        });
+
+                        const valMae = res.valMetrics.mae;
+                        const testMae = res.metrics.mae;
+                        const testR2 = res.metrics.r2;
+                        const isFiniteRun = Number.isFinite(valMae) && Number.isFinite(testMae);
+                        const isBest = isFiniteRun && valMae < bestValMae;
+
+                        if (isBest) {
+                            bestValMae = valMae;
+                            bestRun = res;
+                        }
+
+                        if (paramAutoSaveAll.checked) {
+                            allTunedRuns.push({ trial: i + 1, config: c, valMetrics: res.valMetrics, metrics: res.metrics, pkg: res.pkg });
+                        }
+
+                        const tr = document.createElement('tr');
+                        tr.id = `tune_row_${i + 1}`;
+                        if (isBest) {
+                            if (bestRowEl) {
+                                bestRowEl.classList.remove('best-row');
+                                const prevStatus = bestRowEl.querySelector('.tune-status-cell');
+                                if (prevStatus) prevStatus.textContent = '完了';
+                            }
+                            tr.classList.add('best-row');
+                            bestRowEl = tr;
+                        }
+                        tr.innerHTML = `
+                            <td>#${i + 1}</td>
+                            <td>${c.opt.toUpperCase()}</td>
+                            <td>${c.lr}</td>
+                            <td>${c.batch}</td>
+                            <td>${c.epochs}</td>
+                            <td style="color: #22d3ee; font-weight: 700;">${Number.isFinite(valMae) ? valMae.toFixed(4) : '発散'}</td>
+                            <td style="color: #34d399; font-weight: 700;">${Number.isFinite(testMae) ? testMae.toFixed(4) : '発散'}</td>
+                            <td style="color: #c084fc;">${Number.isFinite(testR2) ? testR2.toFixed(4) : '-'}</td>
+                            <td class="tune-status-cell">
+                            ${isBest ? `
+                                <span style="display: inline-flex; align-items: center; gap: 5px; color: #38bdf8; font-weight: 700;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+                                    </svg>
+                                    暫定最良
+                                </span>
+                            ` : (isFiniteRun ? '完了' : '<span style="color:#f87171;">発散</span>')}
+                        </td>
+                        `;
+                        tuningTableBody.appendChild(tr);
+                    }
+
+                    if (!bestRun) {
+                        throw new Error("全試行で損失が発散したため有効なモデルを選抜できませんでした");
+                    }
+                    if (bestRowEl) {
+                        const finalStatus = bestRowEl.querySelector('.tune-status-cell');
+                        if (finalStatus) {
+                            finalStatus.innerHTML = `
+                                <span style="display: inline-flex; align-items: center; gap: 5px; color: #10b981; font-weight: 700;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                    最良
+                                </span>
+                            `;
+                        }
+                    }
+
+                    finalizeTrainingUI(bestRun);
+                    if (paramAutoSaveAll.checked) exportAllTunedBtn.classList.remove('hidden');
+                    updateStatus(`最適化完了 検証MAE: ${bestValMae.toFixed(4)} / テストMAE: ${bestRun.metrics.mae.toFixed(4)}`, "success");
+                } catch (err) {
+                    console.error(err);
+                    updateStatus("最適化エラー: " + err.message, "error");
+                } finally {
+                    isTraining = false; trainBtn.disabled = false; tuneBtn.disabled = false;
+                    if (tuneBtnHeader) tuneBtnHeader.disabled = false;
                 }
-
-                let bestRun = null;
-                let bestMae = Infinity;
-
-                for (let i = 0; i < candidateConfigs.length; i++) {
-                    const c = candidateConfigs[i];
-                    updateStatus(`自動探索中: 試行 ${i + 1} / ${candidateConfigs.length} Opt: ${c.opt}, LR: ${c.lr}, Batch: ${c.batch}...`, "progress");
-                    
-                    const res = await trainSingleConfig(c, datasets, rng, (ep, total) => {
-                        const totalProgress = ((i + (ep / total)) / candidateConfigs.length) * 100;
-                        progressBar.style.width = `${totalProgress}%`;
-                        epochProgressText.innerText = `試行 ${i + 1}/${candidateConfigs.length} Ep ${ep}/${total}`;
-                    });
-
-                    const isBest = res.metrics.mae < bestMae;
-                    if (isBest) {
-                        bestMae = res.metrics.mae;
-                        bestRun = res;
-                    }
-
-                    if (paramAutoSaveAll.checked) {
-                        allTunedRuns.push({ trial: i + 1, config: c, metrics: res.metrics, pkg: res.pkg });
-                    }
-
-                    const tr = document.createElement('tr');
-                    tr.id = `tune_row_${i + 1}`;
-                    if (isBest) {
-                        document.querySelectorAll('.tuning-table tr').forEach(r => r.classList.remove('best-row'));
-                        tr.classList.add('best-row');
-                    }
-                    tr.innerHTML = `
-                        <td>#${i + 1}</td>
-                        <td>${c.opt.toUpperCase()}</td>
-                        <td>${c.lr}</td>
-                        <td>${c.batch}</td>
-                        <td>${c.epochs}</td>
-                        <td style="color: #34d399; font-weight: 700;">${res.metrics.mae.toFixed(4)}</td>
-                        <td style="color: #c084fc;">${res.metrics.r2.toFixed(4)}</td>
-                        <td>
-                        ${isBest ? `
-                            <span style="display: inline-flex; align-items: center; gap: 5px; color: #38bdf8; font-weight: 700;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
-                                </svg>
-                                暫定最良
-                            </span>
-                        ` : '完了'}
-                    </td>
-                    `;
-                    tuningTableBody.appendChild(tr);
-                }
-
-                finalizeTrainingUI(bestRun);
-                if (paramAutoSaveAll.checked) exportAllTunedBtn.classList.remove('hidden');
-                updateStatus(`最適化完了 MAE: ${bestMae.toFixed(4)}`, "success");
-                isTraining = false; trainBtn.disabled = false; tuneBtn.disabled = false;
-                if (tuneBtnHeader) tuneBtnHeader.disabled = false;
             }
         }
 
         function finalizeTrainingUI(res) {
             modelPackage = res.pkg;
-            trainingHistory = { metadata: res.pkg.trainingConfig, epochs: res.lossHistory, finalMetrics: res.metrics };
+            trainingHistory = {
+                metadata: { ...res.pkg.trainingConfig, target: res.pkg.target, features: res.pkg.features },
+                epochs: res.lossHistory,
+                finalValMetrics: res.valMetrics,
+                finalMetrics: res.metrics
+            };
 
-            statLoss.innerText = res.lossHistory[res.lossHistory.length - 1].trainLoss.toFixed(4);
-            statValLoss.innerText = res.lossHistory[res.lossHistory.length - 1].valLoss.toFixed(4);
-            statMae.innerText = res.metrics.mae.toFixed(4);
-            statR2.innerText = res.metrics.r2.toFixed(4);
+            const lastEp = res.lossHistory[res.lossHistory.length - 1];
+            statLoss.innerText = Number.isFinite(lastEp.trainLoss) ? lastEp.trainLoss.toFixed(4) : 'NaN';
+            statValLoss.innerText = Number.isFinite(lastEp.valLoss) ? lastEp.valLoss.toFixed(4) : 'NaN';
+            statMae.innerText = Number.isFinite(res.metrics.mae) ? res.metrics.mae.toFixed(4) : 'NaN';
+            statR2.innerText = Number.isFinite(res.metrics.r2) ? res.metrics.r2.toFixed(4) : '-';
 
+            const k = res.pkg.k;
+            configureLossChartDatasets(k);
             lossChart.data.labels = res.lossHistory.map(h => h.epoch);
-            lossChart.data.datasets[0].data = res.lossHistory.map(h => h.trainLoss);
-            lossChart.data.datasets[1].data = res.lossHistory.map(h => h.valLoss);
+            lossChart.data.datasets[0].data = res.lossHistory.map(h => sanitizeLogLoss(h.trainLoss));
+            lossChart.data.datasets[1].data = res.lossHistory.map(h => sanitizeLogLoss(h.valLoss));
+            if (k > 1) {
+                for (let f = 0; f < k; f++) {
+                    lossChart.data.datasets[2 + f].data = res.lossHistory.map(h => sanitizeLogLoss(h.foldTrainLosses ? h.foldTrainLosses[f] : null));
+                    lossChart.data.datasets[2 + k + f].data = res.lossHistory.map(h => sanitizeLogLoss(h.foldValLosses ? h.foldValLosses[f] : null));
+                }
+            }
             lossChart.update();
 
             let min = Infinity, max = -Infinity;
             for (const pt of res.points) {
-                if (pt.x < min) min = pt.x; if (pt.x > max) max = pt.x;
-                if (pt.y < min) min = pt.y; if (pt.y > max) max = pt.y;
+                if (Number.isFinite(pt.x)) { if (pt.x < min) min = pt.x; if (pt.x > max) max = pt.x; }
+                if (Number.isFinite(pt.y)) { if (pt.y < min) min = pt.y; if (pt.y > max) max = pt.y; }
             }
-            const bound = (max - min) * 0.05;
+            if (!Number.isFinite(min) || !Number.isFinite(max)) { min = 0; max = 1; }
+            const bound = (max - min) > 0 ? (max - min) * 0.05 : Math.max(1, Math.abs(min) * 0.1);
             predChart.options.scales.x.min = min - bound; predChart.options.scales.x.max = max + bound;
             predChart.options.scales.y.min = min - bound; predChart.options.scales.y.max = max + bound;
             predChart.data.datasets[0].data = res.points;
@@ -2601,11 +2807,9 @@
 
             exportArea.classList.remove('hidden');
 
-            try {
-                loadPackageIntoInference(modelPackage, '学習モデル');
-            } catch (e) {
+            loadPackageIntoInference(modelPackage, '学習モデル').catch((e) => {
                 console.warn("推論タブ自動ロード失敗", e);
-            }
+            });
         }
 
         function downloadModelPackage() {
@@ -2665,14 +2869,15 @@
             if (parsed.trainingConfig && modelParamsDetails && modelParamsGrid) {
                 const cfg = parsed.trainingConfig;
                 modelParamsGrid.innerHTML = `
-                    <div><strong>シード値:</strong> <span style="color:#38bdf8;">${cfg.seed !== null ? cfg.seed : 'ランダム'}</span></div>
+                    <div><strong>シード値:</strong> <span style="color:#38bdf8;">${cfg.seed !== null && cfg.seed !== undefined ? cfg.seed : 'ランダム'}</span></div>
                     <div><strong>エポック:</strong> ${cfg.epochs} 回</div>
                     <div><strong>アルゴリズム:</strong> ${cfg.optimizer ? cfg.optimizer.toUpperCase() : '-'}</div>
                     <div><strong>学習率:</strong> ${cfg.learningRate}</div>
                     <div><strong>バッチサイズ:</strong> ${cfg.batchSize}</div>
-                    <div><strong>訓練比率:</strong> ${cfg.trainSplitPercent}%</div>
+                    <div><strong>訓練比率:</strong> ${cfg.uploadMode === 'dual' ? `手動 (${cfg.trainSamples}:${cfg.testSamples})` : `${cfg.trainSplitPercent}%`}</div>
                     <div><strong>標準化:</strong> ${cfg.normalize ? 'あり' : 'なし'}</div>
-                    <div><strong>学習時MAE:</strong> ${cfg.evaluatedMetrics && cfg.evaluatedMetrics.mae !== undefined ? cfg.evaluatedMetrics.mae.toFixed(4) : '-'}</div>
+                    <div><strong>検証MAE:</strong> ${cfg.evaluatedValMetrics && Number.isFinite(cfg.evaluatedValMetrics.mae) ? cfg.evaluatedValMetrics.mae.toFixed(4) : '-'}</div>
+                    <div><strong>テストMAE:</strong> ${cfg.evaluatedMetrics && Number.isFinite(cfg.evaluatedMetrics.mae) ? cfg.evaluatedMetrics.mae.toFixed(4) : '-'}</div>
                     <div style="grid-column: span 2; font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">
                         学習日時: ${cfg.trainedAt ? new Date(cfg.trainedAt).toLocaleString() : '-'}
                     </div>
@@ -2736,22 +2941,27 @@
                 }
                 if (importedPackage.globalMeans) {
                     def = Number(importedPackage.globalMeans[idx]);
-                    const span = (trainMax !== null && trainMin !== null) ? trainMax - trainMin : 10;
-                    min = (trainMin !== null) ? trainMin - span * 0.25 : def - 10;
-                    max = (trainMax !== null) ? trainMax + span * 0.25 : def + 10;
-                    step = (max - min < 2) ? 0.01 : (max - min < 20 ? 0.1 : 1);
+                    const span = (trainMax !== null && trainMin !== null) ? (trainMax - trainMin) : 10;
+                    const effSpan = span > 0 ? span : Math.max(1, Math.abs(def) * 0.2);
+                    min = (trainMin !== null) ? trainMin - effSpan * 0.25 : def - 10;
+                    max = (trainMax !== null) ? trainMax + effSpan * 0.25 : def + 10;
+                    const rangeSpan = max - min;
+                    const rawStep = rangeSpan / 100;
+                    const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+                    step = Number((Math.round(rawStep / mag) * mag).toPrecision(2)) || rawStep;
                 }
 
                 const numInput = document.createElement('input');
                 numInput.type = 'text';
                 numInput.inputMode = 'decimal';
                 numInput.className = 'range-num-input';
-                numInput.id = `inf_val_${feat}`;
+                numInput.id = `inf_val_${idx}`;
+                numInput.dataset.featureName = feat;
                 numInput.value = formatFeatureInputValue(def);
                 container.appendChild(label); container.appendChild(numInput);
 
                 const range = document.createElement('input');
-                range.type = 'range'; range.id = `inf_range_${feat}`; range.min = min; range.max = max; range.step = step; range.value = def;
+                range.type = 'range'; range.id = `inf_range_${idx}`; range.min = min; range.max = max; range.step = step; range.value = def;
 
                 const rangeGuide = document.createElement('div');
                 rangeGuide.style.display = 'flex'; rangeGuide.style.justifyContent = 'space-between'; rangeGuide.style.alignItems = 'center';
@@ -2814,11 +3024,11 @@
         function runInferenceCalculation() {
             if (!importedPackage) return;
             const rawVals = [];
-            for (const feat of importedPackage.features) {
-                const inp = document.getElementById(`inf_val_${feat}`);
+            importedPackage.features.forEach((feat, idx) => {
+                const inp = document.getElementById(`inf_val_${idx}`);
                 const valNum = inp && inp.value !== '' ? Number(inp.value) : 0;
-                rawVals.push(isNaN(valNum) ? 0 : valNum);
-            }
+                rawVals.push(Number.isFinite(valNum) ? valNum : 0);
+            });
 
             // 多変量外挿判定
             const statusBox = document.getElementById('multivariateStatusBox');
@@ -2826,8 +3036,8 @@
             const metrics = document.getElementById('multivariateMetrics');
 
             if (importedPackage.mahalanobis && statusBox && badge && metrics) {
-                const { means, invCov, threshold } = importedPackage.mahalanobis;
-                const dM = calculateMahalanobis(rawVals, means, invCov);
+                const { means, stds, invCov, threshold } = importedPackage.mahalanobis;
+                const dM = calculateMahalanobis(rawVals, means, invCov, stds || null);
                 metrics.innerText = `マハラノビス距離: ${dM.toFixed(2)} / 閾値: ${threshold.toFixed(2)}`;
                 if (dM > threshold) {
                     statusBox.classList.add('warning'); badge.className = 'multivariate-badge alert';
@@ -2849,9 +3059,9 @@
                 for (let k = 0; k < importedPackage.k; k++) {
                     const fold = importedPackage.folds[k];
                     let inp = [rawVals];
-                    if (importedPackage.normalize && fold.means && fold.stds) inp = [rawVals.map((v, i) => (v - fold.means[i]) / fold.stds[i])];
+                    if (importedPackage.normalize && fold.means && fold.stds) inp = [rawVals.map((v, i) => (v - fold.means[i]) / (fold.stds[i] || 1))];
                     let p = fold.model.predict(tf.tensor2d(inp)).dataSync()[0];
-                    if (importedPackage.normalize && fold.targetMeans && fold.targetStds) p = p * fold.targetStds[0] + fold.targetMeans[0];
+                    if (importedPackage.normalize && fold.targetMeans && fold.targetStds) p = p * (fold.targetStds[0] || 1) + fold.targetMeans[0];
                     sumPred += p;
                 }
             });
@@ -2862,15 +3072,40 @@
         function resetSimulation() {
             if (isTraining) return;
             paramSourceType.value = 'simulation'; panelSimulation.classList.remove('hidden'); panelUpload.classList.add('hidden');
+            splitRangeBox.classList.remove('hidden');
             columnMappingArea.classList.add('hidden'); tuningResultsPanel.classList.add('hidden');
+            tuningTableBody.innerHTML = '';
             architectureInputs.innerText = "入力層: Feature_1, Feature_2, Feature_3";
             paramSamples.value = 100; valSamples.innerText = '100'; paramSplit.value = 80; valSplit.innerText = '80%';
-            paramEpochs.value = 100; valEpochs.innerText = '100'; paramKFold.checked = true; paramK.value = 5; valK.innerText = '5';
+            paramEpochs.value = 100; valEpochs.innerText = '100';
+            paramKFold.checked = true; kFoldConfigArea.classList.remove('hidden'); paramK.value = 5; valK.innerText = '5';
+            paramNormalize.checked = true;
             paramUseSeed.checked = true; paramSeedVal.value = 42;
+            if (seedInputArea) seedInputArea.style.opacity = '1';
+            if (paramSeedVal) paramSeedVal.disabled = false;
+            if (btnRandomizeSeed) btnRandomizeSeed.disabled = false;
             paramOptimizer.value = 'adam'; paramLR.value = '0.001'; paramBatch.value = '16';
-            loadedCSVData = null; loadedTrainCSVData = null; loadedTestCSVData = null;
-            allTunedRuns = []; modelPackage = null;
-            progressBar.style.width = '0%'; epochProgressText.classList.add('hidden'); exportArea.classList.add('hidden');
+            if (paramFileInput) paramFileInput.value = '';
+            if (paramTrainFileInput) paramTrainFileInput.value = '';
+            if (paramTestFileInput) paramTestFileInput.value = '';
+            if (uploadedFileName) uploadedFileName.innerText = '未選択';
+            if (uploadedTrainName) uploadedTrainName.innerText = '未選択';
+            if (uploadedTestName) uploadedTestName.innerText = '未選択';
+            loadedCSVData = null; loadedTrainCSVData = null; loadedTestCSVData = null; loadedCSVHeaders = [];
+            allTunedRuns = []; modelPackage = null; trainingHistory = null;
+            progressBar.style.width = '0%'; epochProgressText.classList.add('hidden');
+            exportArea.classList.add('hidden'); exportAllTunedBtn.classList.add('hidden');
+            numTrainSamples.innerText = '-'; numTestSamples.innerText = '-'; skippedDataInfo.classList.add('hidden');
+            statLoss.innerText = '-'; statValLoss.innerText = '-'; statMae.innerText = '-'; statR2.innerText = '-';
+            residualStatsLabel.innerText = '平均誤差: - | 標準偏差: -';
+            if (lossChart) { configureLossChartDatasets(1); lossChart.update(); }
+            if (predChart) {
+                predChart.data.datasets[0].data = []; predChart.data.datasets[1].data = [];
+                delete predChart.options.scales.x.min; delete predChart.options.scales.x.max;
+                delete predChart.options.scales.y.min; delete predChart.options.scales.y.max;
+                predChart.update();
+            }
+            if (residualChart) { residualChart.data.labels = []; residualChart.data.datasets[0].data = []; residualChart.update(); }
             updateStatus("準備完了");
         }
     </script>

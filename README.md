@@ -37,7 +37,7 @@ jsの中に、以下の3つのファイルを作成してください。
 
 
    chart.umd.js:
-   https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.js
+   https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.js
 
 
    papaparse.min.js:
