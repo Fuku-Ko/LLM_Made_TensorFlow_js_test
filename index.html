@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>お手軽機械学習 1.1.0</title>
+    <title>お手軽機械学習 1.2.0</title>
     <!-- 完全オフライン対応のニューラルネットワーク風SVGファビコン -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e293b'/%3E%3Cline x1='8' y1='10' x2='16' y2='6' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='10' x2='16' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='22' x2='16' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='22' x2='16' y2='26' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='6' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='16' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='26' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='10' r='3' fill='%23c084fc'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23c084fc'/%3E%3Ccircle cx='16' cy='6' r='3' fill='%23818cf8'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23818cf8'/%3E%3Ccircle cx='16' cy='26' r='3' fill='%23818cf8'/%3E%3Ccircle cx='24' cy='16' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
 
@@ -98,10 +98,46 @@
         .range-val { color: #06b6d4; font-weight: 700; font-size: 1.1rem; }
         input[type="range"] { width: 100%; height: 8px; background: #334155; border-radius: 4px; outline: none; accent-color: #06b6d4; }
 
-        .upload-area { border: 2px dashed #334155; background-color: rgba(15, 23, 42, 0.4); border-radius: 8px; padding: 18px; text-align: center; cursor: pointer; transition: border-color 0.2s; display: block; }
+        .upload-area { border: 2px dashed #334155; background-color: rgba(15, 23, 42, 0.4); border-radius: 8px; padding: 18px; text-align: center; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; display: block; }
         .upload-area:hover { border-color: #06b6d4; }
+        .upload-area.dragover { border-color: #06b6d4 !important; background-color: rgba(6, 182, 212, 0.08); }
         .upload-area p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
         .upload-area .filename { font-size: 0.85rem; color: #38bdf8; word-break: break-all; margin-top: 4px; }
+
+        .sample-csv-box {
+            background-color: rgba(15, 23, 42, 0.5);
+            border: 1px dashed #334155;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .sample-csv-info { font-size: 0.82rem; color: #94a3b8; line-height: 1.45; }
+        .sample-csv-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-sample-csv {
+            background-color: #1e293b;
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .btn-sample-csv:hover {
+            background-color: rgba(56, 189, 248, 0.12);
+            border-color: #38bdf8;
+            color: #7dd3fc;
+        }
 
         .toggle-container { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; font-size: 0.95rem; }
         .switch { position: relative; display: inline-block; width: 48px; height: 24px; }
@@ -327,6 +363,7 @@
         .multivariate-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; }
         .multivariate-badge.normal { color: #34d399; }
         .multivariate-badge.alert { color: #f87171; }
+        .multivariate-badge.neutral { color: #94a3b8; }
 
         /* 最適化テーブル用スタイリング */
         .tuning-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
@@ -446,6 +483,29 @@
                         </div>
                     </div>
 
+                    <!-- サンプルCSVダウンロード（データ形式の確認用） -->
+                    <div class="sample-csv-box">
+                        <div class="sample-csv-info">
+                            <strong style="color: #cbd5e1;">データ形式の確認:</strong> 1行目に列名（ヘッダー）、2行目以降に数値を並べたCSV形式
+                        </div>
+                        <div id="sampleCsvSingleActions" class="sample-csv-actions">
+                            <button type="button" id="btnDownloadSampleSingle" class="btn-sample-csv">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                サンプルCSVをダウンロード
+                            </button>
+                        </div>
+                        <div id="sampleCsvDualActions" class="sample-csv-actions hidden">
+                            <button type="button" id="btnDownloadSampleTrain" class="btn-sample-csv">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                サンプル教師CSV
+                            </button>
+                            <button type="button" id="btnDownloadSampleTest" class="btn-sample-csv" style="color: #c4b5fd; border-color: rgba(167, 139, 250, 0.4);">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                サンプルテストCSV
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- 1ファイル用アップロードエリア -->
                     <div id="uploadSingleBox">
                         <label>CSVファイル</label>
@@ -495,8 +555,72 @@
                     </div>
                 </div>
 
-                <!-- 自動最適化 -->
-                <div style="background-color: rgba(15, 23, 42, 0.6); border: 1px solid #0891b2; border-radius: 8px; padding: 18px; margin-top: 20px;">
+                <!-- 共通データ分割・検証・前処理・乱数シード設定（両実行モード共通・枠外） -->
+                <div style="background-color: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 8px; padding: 16px; margin-top: 18px; display: flex; flex-direction: column; gap: 14px;">
+                    <div id="splitRangeBox">
+                        <div class="range-container">
+                            <label style="font-size: 0.95rem; color: #94a3b8; font-weight: 600;">訓練データ割合</label>
+                            <span id="valSplit" class="range-val" style="font-size: 1.05rem;">80%</span>
+                        </div>
+                        <input type="range" id="paramSplit" min="50" max="90" step="5" value="80">
+                    </div>
+
+                    <div>
+                        <div class="toggle-container" style="margin-bottom: 8px;">
+                            <label class="switch">
+                                <input type="checkbox" id="paramKFold" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 1rem; font-weight: 600; color: #f1f5f9;">交差検証</span>
+                        </div>
+                        <div id="kFoldConfigArea" style="border-left: 2px solid #334155; padding-left: 10px; margin-left: 6px;">
+                            <div class="range-container">
+                                <label style="font-size: 0.95rem; color: #94a3b8;">分割数</label>
+                                <span id="valK" class="range-val" style="font-size: 1.05rem;">5</span>
+                            </div>
+                            <input type="range" id="paramK" min="2" max="10" step="1" value="5">
+                        </div>
+                        <div id="holdoutNoteArea" class="hidden"></div>
+                    </div>
+
+                    <div class="toggle-container">
+                        <label class="switch">
+                            <input type="checkbox" id="paramNormalize" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <span style="font-size: 1rem; font-weight: 600; color: #f1f5f9;">標準化</span>
+                    </div>
+
+                    <div style="border-top: 1px solid #33415580; padding-top: 14px;">
+                        <div class="toggle-container" style="margin-bottom: 8px;">
+                            <label class="switch">
+                                <input type="checkbox" id="paramUseSeed" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 1rem; font-weight: 700; color: #f1f5f9;">乱数シード固定</span>
+                        </div>
+                        <div id="seedInputArea" style="border-left: 2px solid #06b6d4; padding-left: 10px; margin-left: 6px; display: flex; align-items: center; gap: 8px;">
+                            <div style="flex: 1;">
+                                <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 2px;">シード値</label>
+                                <input type="number" id="paramSeedVal" value="42" style="width: 100%; background-color: #0f172a; border: 1px solid #334155; color: #f1f5f9; padding: 6px 10px; border-radius: 6px; font-size: 0.95rem; outline: none;">
+                            </div>
+                            <button type="button" id="btnRandomizeSeed" style="margin-top: 18px; background-color: #334155; color: #f1f5f9; border: 1px solid #475569; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                                    <circle cx="12" cy="12" r="1" fill="currentColor"/>
+                                    <circle cx="16" cy="8" r="1" fill="currentColor"/>
+                                    <circle cx="8" cy="8" r="1" fill="currentColor"/>
+                                    <circle cx="8" cy="16" r="1" fill="currentColor"/>
+                                    <circle cx="16" cy="16" r="1" fill="currentColor"/>
+                                </svg>
+                                変更
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 自動最適化モード -->
+                <div style="background-color: rgba(15, 23, 42, 0.6); border: 1px solid #0891b2; border-radius: 8px; padding: 18px; margin-top: 18px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
                         <div style="font-size: 1.1rem; color: #22d3ee; font-weight: 800; display: flex; align-items: center; gap: 8px;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -546,122 +670,69 @@
                     </button>
                 </div>
 
-                <!-- 乱数シード設定 -->
-                <div style="background-color: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 8px; padding: 14px; margin-top: 18px; margin-bottom: 18px;">
-                    <div class="toggle-container" style="margin-bottom: 8px;">
-                        <label class="switch">
-                            <input type="checkbox" id="paramUseSeed" checked>
-                            <span class="slider"></span>
-                        </label>
-                        <span style="font-size: 1rem; font-weight: 700; color: #f1f5f9;">乱数シード固定</span>
-                    </div>
-                    <div id="seedInputArea" style="border-left: 2px solid #06b6d4; padding-left: 10px; margin-left: 6px; display: flex; align-items: center; gap: 8px;">
-                        <div style="flex: 1;">
-                            <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 2px;">シード値</label>
-                            <input type="number" id="paramSeedVal" value="42" style="width: 100%; background-color: #0f172a; border: 1px solid #334155; color: #f1f5f9; padding: 6px 10px; border-radius: 6px; font-size: 0.95rem; outline: none;">
+                <!-- 単一設定実行モード -->
+                <div style="background-color: rgba(15, 23, 42, 0.6); border: 1px solid #0284c7; border-radius: 8px; padding: 18px; margin-top: 18px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                        <div style="font-size: 1.1rem; color: #38bdf8; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                            単一設定実行モード
                         </div>
-                        <button type="button" id="btnRandomizeSeed" style="margin-top: 18px; background-color: #334155; color: #f1f5f9; border: 1px solid #475569; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
-                                <circle cx="12" cy="12" r="1" fill="currentColor"/>
-                                <circle cx="16" cy="8" r="1" fill="currentColor"/>
-                                <circle cx="8" cy="8" r="1" fill="currentColor"/>
-                                <circle cx="8" cy="16" r="1" fill="currentColor"/>
-                                <circle cx="16" cy="16" r="1" fill="currentColor"/>
-                            </svg>
-                            変更
-                        </button>
                     </div>
-                </div>
 
-                <!-- 手動パラメータ設定 -->
-                <details class="advanced-settings">
-                    <summary class="advanced-summary">
-                        <span style="display: inline-flex; align-items: center; gap: 8px;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-                            手動設定
-                        </span>
-                    </summary>
-                    <div class="advanced-content">
-                        <div id="splitRangeBox">
-                            <div class="range-container">
-                                <label style="font-size: 0.95rem; color: #94a3b8;">訓練データ割合</label>
-                                <span id="valSplit" class="range-val" style="font-size: 1.05rem;">80%</span>
+                    <details class="advanced-settings" style="margin-top: 0; margin-bottom: 14px;">
+                        <summary class="advanced-summary">
+                            <span style="display: inline-flex; align-items: center; gap: 8px;">
+                                詳細設定
+                            </span>
+                            <span id="singleConfigSummaryLabel" style="font-size: 0.8rem; color: #94a3b8; font-weight: 600; margin-left: auto; margin-right: 10px;">Adam / LR: 0.001 / Batch: 16 / 100回</span>
+                        </summary>
+                        <div class="advanced-content">
+                            <div>
+                                <label style="font-size: 0.95rem; color: #94a3b8; display: block; margin-bottom: 4px;">最適化器</label>
+                                <select id="paramOptimizer" style="padding: 6px; font-size: 1rem;">
+                                    <option value="adam">Adam</option>
+                                    <option value="sgd">SGD</option>
+                                    <option value="rmsprop">RMSprop</option>
+                                </select>
                             </div>
-                            <input type="range" id="paramSplit" min="50" max="90" step="5" value="80">
-                        </div>
 
-                        <div style="margin-top: 8px;">
-                            <div class="toggle-container" style="margin-bottom: 8px;">
-                                <label class="switch">
-                                    <input type="checkbox" id="paramKFold" checked>
-                                    <span class="slider"></span>
-                                </label>
-                                <span style="font-size: 1rem;">交差検証</span>
-                            </div>
-                            <div id="kFoldConfigArea" style="border-left: 2px solid #334155; padding-left: 10px; margin-left: 6px;">
-                                <div class="range-container">
-                                    <label style="font-size: 0.95rem; color: #94a3b8;">分割数</label>
-                                    <span id="valK" class="range-val" style="font-size: 1.05rem;">5</span>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <div>
+                                    <label style="font-size: 0.95rem; color: #94a3b8; display: block; margin-bottom: 4px;">学習率</label>
+                                    <select id="paramLR" style="padding: 6px; font-size: 1rem;">
+                                        <option value="0.01">0.01</option>
+                                        <option value="0.005">0.005</option>
+                                        <option value="0.001" selected>0.001</option>
+                                        <option value="0.0005">0.0005</option>
+                                    </select>
                                 </div>
-                                <input type="range" id="paramK" min="2" max="10" step="1" value="5">
+                                <div>
+                                    <label style="font-size: 0.95rem; color: #94a3b8; display: block; margin-bottom: 4px;">バッチサイズ</label>
+                                    <select id="paramBatch" style="padding: 6px; font-size: 1rem;">
+                                        <option value="8">8</option>
+                                        <option value="16" selected>16</option>
+                                        <option value="32">32</option>
+                                        <option value="64">64</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div id="holdoutNoteArea" class="hidden"></div>
-                        </div>
 
-                        <div class="toggle-container" style="margin-top: 8px;">
-                            <label class="switch">
-                                <input type="checkbox" id="paramNormalize" checked>
-                                <span class="slider"></span>
-                            </label>
-                            <span style="font-size: 1rem;">標準化</span>
-                        </div>
-
-                        <div style="margin-top: 8px; border-top: 1px solid #33415550; padding-top: 10px;">
-                            <label style="font-size: 0.95rem; color: #94a3b8; display: block; margin-bottom: 4px;">最適化器</label>
-                            <select id="paramOptimizer" style="padding: 6px; font-size: 1rem;">
-                                <option value="adam">Adam</option>
-                                <option value="sgd">SGD</option>
-                                <option value="rmsprop">RMSprop</option>
-                            </select>
-                        </div>
-
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                             <div>
-                                <label style="font-size: 0.95rem; color: #94a3b8; display: block; margin-bottom: 4px;">学習率</label>
-                                <select id="paramLR" style="padding: 6px; font-size: 1rem;">
-                                    <option value="0.01">0.01</option>
-                                    <option value="0.005">0.005</option>
-                                    <option value="0.001" selected>0.001</option>
-                                    <option value="0.0005">0.0005</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label style="font-size: 0.95rem; color: #94a3b8; display: block; margin-bottom: 4px;">バッチサイズ</label>
-                                <select id="paramBatch" style="padding: 6px; font-size: 1rem;">
-                                    <option value="8">8</option>
-                                    <option value="16" selected>16</option>
-                                    <option value="32">32</option>
-                                    <option value="64">64</option>
-                                </select>
+                                <div class="range-container">
+                                    <label style="font-size: 0.95rem; color: #94a3b8;">エポック数</label>
+                                    <span id="valEpochs" class="range-val" style="font-size: 1.05rem;">100</span>
+                                </div>
+                                <input type="range" id="paramEpochs" min="10" max="300" step="10" value="100">
                             </div>
                         </div>
+                    </details>
 
-                        <div>
-                            <div class="range-container">
-                                <label style="font-size: 0.95rem; color: #94a3b8;">エポック数</label>
-                                <span id="valEpochs" class="range-val" style="font-size: 1.05rem;">100</span>
-                            </div>
-                            <input type="range" id="paramEpochs" min="10" max="300" step="10" value="100">
-                        </div>
-
-                        <!-- 隠された個別手動実行ボタン -->
-                        <button id="trainBtn" class="btn-train" disabled style="margin-top: 10px;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                            学習
-                        </button>
-                    </div>
-                </details>
+                    <!-- 詳細設定枠の外に常時配置された単一設定実行ボタン -->
+                    <button id="trainBtn" class="btn-train" disabled>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        この設定で実行
+                    </button>
+                </div>
             </div>
 
             <!-- 最適化モードの結果一覧パネル -->
@@ -1541,6 +1612,20 @@
         const sourceBadge = document.getElementById('sourceBadge');
         const badgeText = document.getElementById('badgeText');
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeFilenamePart(name) {
+            const cleaned = String(name ?? 'model').trim().replace(/[\\/:*?"<>|\x00-\x1F]/g, '_');
+            return cleaned || 'model';
+        }
+
         // 厳密な数値判定（スペース・文字列混在・null等を排除）
         function isValidNumber(val) {
             if (val === null || val === undefined) return false;
@@ -1554,12 +1639,10 @@
             return false;
         }
 
-        // 全カラムの有効数値数を集計
-        function getColumnNumericCounts(headers) {
-            const mode = document.querySelector('input[name="csvUploadMode"]:checked')?.value || 'single';
-            const rows = mode === 'single' ? (loadedCSVData || []) : (loadedTrainCSVData || []).concat(loadedTestCSVData || []);
+        function countNumericValuesInRows(rows, headers) {
             const counts = {};
             headers.forEach(h => { counts[h] = 0; });
+            if (!rows) return counts;
             for (const r of rows) {
                 if (!r) continue;
                 for (const h of headers) {
@@ -1567,6 +1650,13 @@
                 }
             }
             return counts;
+        }
+
+        // 訓練対象データにおける全カラムの有効数値数を集計（dual時はテストデータを混ぜず教師データのみで判定）
+        function getColumnNumericCounts(headers) {
+            const mode = document.querySelector('input[name="csvUploadMode"]:checked')?.value || 'single';
+            const rows = mode === 'single' ? (loadedCSVData || []) : (loadedTrainCSVData || []);
+            return countNumericValuesInRows(rows, headers);
         }
 
         // ガウス・ジョルダン法による逆行列計算（正則化付き）
@@ -1712,12 +1802,13 @@
 
         // 変数群
         let paramSourceType, panelSimulation, panelUpload, uploadSingleBox, uploadDualBox;
+        let sampleCsvSingleActions, sampleCsvDualActions, btnDownloadSampleSingle, btnDownloadSampleTrain, btnDownloadSampleTest;
         let paramFileInput, uploadedFileName, dropArea, paramTrainFileInput, uploadedTrainName, dropAreaTrain, paramTestFileInput, uploadedTestName, dropAreaTest;
         let columnMappingArea, lblRowsCount, mapTargetCol, mapFeatureCols, splitRangeBox;
-        let paramSamples, valSamples, paramSplit, valSplit, paramEpochs, valEpochs, paramNormalize, paramOptimizer, paramLR, paramBatch;
+        let paramSamples, valSamples, paramSplit, valSplit, paramEpochs, valEpochs, paramNormalize, paramOptimizer, paramLR, paramBatch, singleConfigSummaryLabel;
         let paramKFold, kFoldConfigArea, holdoutNoteArea, paramK, valK;
         let paramUseSeed, seedInputArea, paramSeedVal, btnRandomizeSeed;
-        let trainBtn, tuneBtn, tuneBtnHeader, paramSearchType, paramTuneTrials, paramTuneEpochs, paramAutoSaveAll, tuningResultsPanel, tuningTableBody;
+        let trainBtn, tuneBtn, tuneBtnHeader, paramSearchType, paramTuneTrials, paramTuneEpochs, paramAutoSaveAll, tuningResultsPanel, tuningTableBody, tuneSummaryBadge;
         let resetDemoBtn, statusBadge, epochProgressText, progressBar, architectureInputs;
         let numTrainSamples, numTestSamples, statLoss, statValLoss, statMae, statR2, skippedDataInfo;
         let exportArea, exportModelBtn, exportAllTunedBtn, exportHistoryBtn;
@@ -1731,6 +1822,8 @@
         let loadedTrainCSVData = null;
         let loadedTestCSVData = null;
         let loadedCSVHeaders = [];
+        let loadedTrainCSVHeaders = [];
+        let loadedTestCSVHeaders = [];
         let isTraining = false;
         let modelPackage = null;
         let importedPackage = null;
@@ -1751,6 +1844,8 @@
 
             paramSourceType = document.getElementById('paramSourceType'); panelSimulation = document.getElementById('panelSimulation'); panelUpload = document.getElementById('panelUpload');
             uploadSingleBox = document.getElementById('uploadSingleBox'); uploadDualBox = document.getElementById('uploadDualBox');
+            sampleCsvSingleActions = document.getElementById('sampleCsvSingleActions'); sampleCsvDualActions = document.getElementById('sampleCsvDualActions');
+            btnDownloadSampleSingle = document.getElementById('btnDownloadSampleSingle'); btnDownloadSampleTrain = document.getElementById('btnDownloadSampleTrain'); btnDownloadSampleTest = document.getElementById('btnDownloadSampleTest');
             paramFileInput = document.getElementById('paramFileInput'); uploadedFileName = document.getElementById('uploadedFileName'); dropArea = document.getElementById('dropArea');
             paramTrainFileInput = document.getElementById('paramTrainFileInput'); uploadedTrainName = document.getElementById('uploadedTrainName'); dropAreaTrain = document.getElementById('dropAreaTrain');
             paramTestFileInput = document.getElementById('paramTestFileInput'); uploadedTestName = document.getElementById('uploadedTestName'); dropAreaTest = document.getElementById('dropAreaTest');
@@ -1762,13 +1857,14 @@
             paramSplit = document.getElementById('paramSplit'); valSplit = document.getElementById('valSplit');
             paramEpochs = document.getElementById('paramEpochs'); valEpochs = document.getElementById('valEpochs');
             paramNormalize = document.getElementById('paramNormalize'); paramOptimizer = document.getElementById('paramOptimizer'); paramLR = document.getElementById('paramLR'); paramBatch = document.getElementById('paramBatch');
+            singleConfigSummaryLabel = document.getElementById('singleConfigSummaryLabel');
             
             paramKFold = document.getElementById('paramKFold'); kFoldConfigArea = document.getElementById('kFoldConfigArea'); holdoutNoteArea = document.getElementById('holdoutNoteArea'); paramK = document.getElementById('paramK'); valK = document.getElementById('valK');
             paramUseSeed = document.getElementById('paramUseSeed'); seedInputArea = document.getElementById('seedInputArea'); paramSeedVal = document.getElementById('paramSeedVal'); btnRandomizeSeed = document.getElementById('btnRandomizeSeed');
 
             trainBtn = document.getElementById('trainBtn'); tuneBtn = document.getElementById('tuneBtn'); tuneBtnHeader = document.getElementById('tuneBtnHeader');
             paramSearchType = document.getElementById('paramSearchType'); paramTuneTrials = document.getElementById('paramTuneTrials'); paramTuneEpochs = document.getElementById('paramTuneEpochs'); paramAutoSaveAll = document.getElementById('paramAutoSaveAll');
-            tuningResultsPanel = document.getElementById('tuningResultsPanel'); tuningTableBody = document.getElementById('tuningTableBody');
+            tuningResultsPanel = document.getElementById('tuningResultsPanel'); tuningTableBody = document.getElementById('tuningTableBody'); tuneSummaryBadge = document.getElementById('tuneSummaryBadge');
 
             resetDemoBtn = document.getElementById('resetDemoBtn'); statusBadge = document.getElementById('statusBadge');
             epochProgressText = document.getElementById('epochProgressText'); progressBar = document.getElementById('progressBar'); architectureInputs = document.getElementById('architectureInputs');
@@ -1790,6 +1886,8 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 自動最適化実行！
             `;
+            updateSingleConfigSummary();
+            syncUploadModeUI();
             updateStatus("準備完了");
             setupCharts();
             setupEventHandlers();
@@ -1802,14 +1900,82 @@
             else if (type === 'progress') { color = '#818cf8'; badgeClass = 'status-badge progress'; }
             if (statusBadge) {
                 statusBadge.className = badgeClass;
-                statusBadge.innerHTML = `<span style="width: 8px; height: 8px; border-radius: 50%; background-color: ${color};"></span>${text}`;
+                statusBadge.innerHTML = `<span style="width: 8px; height: 8px; border-radius: 50%; background-color: ${color};"></span>${escapeHtml(text)}`;
             }
+        }
+
+        function updateSingleConfigSummary() {
+            if (!singleConfigSummaryLabel || !paramOptimizer || !paramLR || !paramBatch || !paramEpochs) return;
+            const optLabelMap = { adam: 'Adam', sgd: 'SGD', rmsprop: 'RMSprop' };
+            const optName = optLabelMap[paramOptimizer.value] || paramOptimizer.value;
+            singleConfigSummaryLabel.innerText = `${optName} / LR: ${paramLR.value} / Batch: ${paramBatch.value} / ${paramEpochs.value}回`;
+        }
+
+        function syncUploadModeUI() {
+            const source = paramSourceType ? paramSourceType.value : 'simulation';
+            const mode = document.querySelector('input[name="csvUploadMode"]:checked')?.value || 'single';
+            if (mode === 'single') {
+                if (uploadSingleBox) uploadSingleBox.classList.remove('hidden');
+                if (uploadDualBox) uploadDualBox.classList.add('hidden');
+                if (sampleCsvSingleActions) sampleCsvSingleActions.classList.remove('hidden');
+                if (sampleCsvDualActions) sampleCsvDualActions.classList.add('hidden');
+            } else {
+                if (uploadSingleBox) uploadSingleBox.classList.add('hidden');
+                if (uploadDualBox) uploadDualBox.classList.remove('hidden');
+                if (sampleCsvSingleActions) sampleCsvSingleActions.classList.add('hidden');
+                if (sampleCsvDualActions) sampleCsvDualActions.classList.remove('hidden');
+            }
+            if (splitRangeBox) {
+                if (source === 'upload' && mode === 'dual') {
+                    splitRangeBox.classList.add('hidden');
+                } else {
+                    splitRangeBox.classList.remove('hidden');
+                }
+            }
+        }
+
+        // サンプルデータCSVの生成（オフライン完全対応・データ形式確認用）
+        function generateSampleDatasetRows(totalRows = 100, seed = 12345) {
+            const rng = createPRNG(seed);
+            const rows = [];
+            for (let i = 0; i < totalRows; i++) {
+                const f1 = 3 + rng() * 6;
+                const f2 = 1 + rng() * 34;
+                const f3 = 1 + rng() * 11;
+                const noise = (rng() - 0.5) * 4;
+                const y = Math.max(5, Math.min(100, (5.2 * f1) - (0.4 * f2) - (0.6 * f3) + 15 + noise));
+                rows.push([f1.toFixed(2), f2.toFixed(2), f3.toFixed(2), y.toFixed(2)]);
+            }
+            return rows;
+        }
+
+        function rowsToCSVText(rows) {
+            const header = 'Feature_1,Feature_2,Feature_3,Target_y';
+            return [header, ...rows.map(r => r.join(','))].join('\r\n') + '\r\n';
+        }
+
+        function downloadCSVText(csvText, filename) {
+            const blob = new Blob(['\uFEFF' + csvText], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
 
         function setupEventHandlers() {
             paramSamples.addEventListener('input', () => valSamples.innerText = paramSamples.value);
             paramSplit.addEventListener('input', () => valSplit.innerText = `${paramSplit.value}%`);
-            paramEpochs.addEventListener('input', () => valEpochs.innerText = paramEpochs.value);
+            paramEpochs.addEventListener('input', () => {
+                valEpochs.innerText = paramEpochs.value;
+                updateSingleConfigSummary();
+            });
+            paramOptimizer.addEventListener('change', updateSingleConfigSummary);
+            paramLR.addEventListener('change', updateSingleConfigSummary);
+            paramBatch.addEventListener('change', updateSingleConfigSummary);
             paramK.addEventListener('input', () => valK.innerText = paramK.value);
             
             if (paramUseSeed) {
@@ -1836,17 +2002,8 @@
 
             // アップロード方式ラジオボタン
             document.querySelectorAll('input[name="csvUploadMode"]').forEach(radio => {
-                radio.addEventListener('change', (e) => {
-                    const mode = e.target.value;
-                    if (mode === 'single') {
-                        uploadSingleBox.classList.remove('hidden');
-                        uploadDualBox.classList.add('hidden');
-                        splitRangeBox.classList.remove('hidden');
-                    } else {
-                        uploadSingleBox.classList.add('hidden');
-                        uploadDualBox.classList.remove('hidden');
-                        splitRangeBox.classList.add('hidden'); // 手動分割時は割合バー非表示
-                    }
+                radio.addEventListener('change', () => {
+                    syncUploadModeUI();
                     validateAndPrepareCSVUI();
                 });
             });
@@ -1854,9 +2011,9 @@
             paramSourceType.addEventListener('change', () => {
                 const val = paramSourceType.value;
                 panelSimulation.classList.add('hidden'); panelUpload.classList.add('hidden'); columnMappingArea.classList.add('hidden');
+                syncUploadModeUI();
                 if (val === 'simulation') {
                     panelSimulation.classList.remove('hidden');
-                    splitRangeBox.classList.remove('hidden');
                     architectureInputs.innerText = "入力層: Feature_1, Feature_2, Feature_3";
                     updateStatus("データ準備完了");
                 } else if (val === 'upload') {
@@ -1865,12 +2022,34 @@
                 }
             });
 
+            if (btnDownloadSampleSingle) {
+                btnDownloadSampleSingle.addEventListener('click', () => {
+                    const rows = generateSampleDatasetRows(100, 12345);
+                    downloadCSVText(rowsToCSVText(rows), 'sample_data.csv');
+                });
+            }
+            if (btnDownloadSampleTrain) {
+                btnDownloadSampleTrain.addEventListener('click', () => {
+                    const rows = generateSampleDatasetRows(100, 12345).slice(0, 80);
+                    downloadCSVText(rowsToCSVText(rows), 'sample_train.csv');
+                });
+            }
+            if (btnDownloadSampleTest) {
+                btnDownloadSampleTest.addEventListener('click', () => {
+                    const rows = generateSampleDatasetRows(100, 12345).slice(80, 100);
+                    downloadCSVText(rowsToCSVText(rows), 'sample_test.csv');
+                });
+            }
+
             function bindDrop(area, input, handler) {
-                area.addEventListener('dragover', (e) => { e.preventDefault(); area.style.borderColor = '#06b6d4'; });
-                area.addEventListener('dragleave', () => { area.style.borderColor = '#334155'; });
+                area.addEventListener('dragover', (e) => { e.preventDefault(); area.classList.add('dragover'); });
+                area.addEventListener('dragleave', () => { area.classList.remove('dragover'); });
                 area.addEventListener('drop', (e) => {
-                    e.preventDefault(); area.style.borderColor = '#334155';
-                    if (e.dataTransfer.files.length > 0) { input.files = e.dataTransfer.files; handler(e.dataTransfer.files[0]); }
+                    e.preventDefault(); area.classList.remove('dragover');
+                    if (e.dataTransfer.files.length > 0) {
+                        try { input.files = e.dataTransfer.files; } catch (_) {}
+                        handler(e.dataTransfer.files[0]);
+                    }
                 });
                 input.addEventListener('change', () => { if (input.files.length > 0) handler(input.files[0]); });
             }
@@ -1898,11 +2077,24 @@
         function handleCSVFile(file, type) {
             updateStatus(`${file.name} を解析中...`, "progress");
             Papa.parse(file, {
-                header: true, dynamicTyping: true, skipEmptyLines: true,
+                header: true,
+                dynamicTyping: true,
+                skipEmptyLines: 'greedy',
+                transformHeader: (h) => String(h ?? '').replace(/^\uFEFF/, '').trim(),
                 complete: (results) => {
                     const data = results.data;
-                    if (!data || data.length < 2) { updateStatus("CSVが無効または空です", "error"); return; }
-                    const headers = results.meta.fields || Object.keys(data[0]);
+                    const minRows = type === 'test' ? 1 : 2;
+                    if (!data || data.length < minRows) {
+                        updateStatus(type === 'test' ? "テストCSVが無効または空です（1行以上必要）" : "CSVが無効またはデータ行不足です（2行以上必要）", "error");
+                        return;
+                    }
+                    const headers = ((results.meta && Array.isArray(results.meta.fields) && results.meta.fields.length > 0)
+                        ? results.meta.fields
+                        : Object.keys(data[0])).filter(h => h !== '');
+                    if (headers.length < 2) {
+                        updateStatus("CSVには目的変数と特徴量の計2列以上が必要です", "error");
+                        return;
+                    }
 
                     if (type === 'single') {
                         uploadedFileName.innerText = file.name;
@@ -1910,10 +2102,11 @@
                         loadedCSVData = data;
                     } else if (type === 'train') {
                         uploadedTrainName.innerText = file.name;
+                        loadedTrainCSVHeaders = headers;
                         loadedTrainCSVData = data;
-                        loadedCSVHeaders = headers;
                     } else if (type === 'test') {
                         uploadedTestName.innerText = file.name;
+                        loadedTestCSVHeaders = headers;
                         loadedTestCSVData = data;
                     }
                     validateAndPrepareCSVUI();
@@ -1927,15 +2120,18 @@
             if (paramSourceType.value !== 'upload') return;
 
             if (mode === 'single') {
-                if (loadedCSVData) {
+                if (loadedCSVData && loadedCSVHeaders.length > 0) {
                     rebuildColumnMappingUI(loadedCSVHeaders, loadedCSVData.length);
                     columnMappingArea.classList.remove('hidden');
-                    updateStatus("CSV解析完了", "success");
+                } else {
+                    columnMappingArea.classList.add('hidden');
+                    architectureInputs.innerText = "入力層: 未選択";
+                    updateStatus("CSVファイルを選択してください");
                 }
             } else {
                 if (loadedTrainCSVData && loadedTestCSVData) {
-                    const trainCols = Object.keys(loadedTrainCSVData[0]);
-                    const testCols = Object.keys(loadedTestCSVData[0]);
+                    const trainCols = loadedTrainCSVHeaders.length > 0 ? loadedTrainCSVHeaders : Object.keys(loadedTrainCSVData[0]);
+                    const testCols = loadedTestCSVHeaders.length > 0 ? loadedTestCSVHeaders : Object.keys(loadedTestCSVData[0]);
                     const missingInTest = trainCols.filter(c => !testCols.includes(c));
 
                     if (missingInTest.length > 0) {
@@ -1945,37 +2141,51 @@
                     }
                     rebuildColumnMappingUI(trainCols, loadedTrainCSVData.length, loadedTestCSVData.length);
                     columnMappingArea.classList.remove('hidden');
-                    updateStatus("CSV照合完了", "success");
                 } else {
                     columnMappingArea.classList.add('hidden');
+                    architectureInputs.innerText = "入力層: 未選択";
+                    updateStatus("教師・テストのCSVファイルを選択してください");
                 }
             }
         }
 
         function rebuildColumnMappingUI(headers, trainLen, testLen = null) {
-            const counts = getColumnNumericCounts(headers);
+            const trainCounts = getColumnNumericCounts(headers);
+            const isDual = testLen !== null;
+            const testCounts = isDual ? countNumericValuesInRows(loadedTestCSVData || [], headers) : null;
+
             mapTargetCol.innerHTML = '';
             headers.forEach(header => {
                 const opt = document.createElement('option'); opt.value = header;
-                const isNumeric = counts[header] > 0;
-                opt.innerText = isNumeric ? header : `${header} 非数値`;
-                if (!isNumeric) opt.disabled = true;
+                const hasTrainNum = trainCounts[header] > 0;
+                const hasTestNum = !isDual || (testCounts && testCounts[header] > 0);
+                if (hasTrainNum && hasTestNum) {
+                    opt.innerText = header;
+                } else if (hasTrainNum && !hasTestNum) {
+                    opt.innerText = `${header} (テスト側非数値)`;
+                    opt.disabled = true;
+                } else {
+                    opt.innerText = `${header} 非数値`;
+                    opt.disabled = true;
+                }
                 mapTargetCol.appendChild(opt);
             });
 
             // 有効な数値列の中からデフォルト目的変数を選択
-            const validHeaders = headers.filter(h => counts[h] > 0);
-            if (validHeaders.length > 0) {
-                mapTargetCol.value = validHeaders[validHeaders.length - 1];
+            const validTargetHeaders = headers.filter(h => trainCounts[h] > 0 && (!isDual || (testCounts && testCounts[h] > 0)));
+            if (validTargetHeaders.length > 0) {
+                mapTargetCol.value = validTargetHeaders[validTargetHeaders.length - 1];
+                updateStatus(isDual ? "CSV照合完了" : "CSV解析完了", "success");
             } else {
                 mapTargetCol.value = headers[headers.length - 1];
+                updateStatus("エラー: 有効な数値の目的変数カラムが見つかりません", "error");
             }
 
-            updateFeatureCheckboxes(headers, counts);
-            lblRowsCount.innerText = testLen !== null ? `教師:${trainLen}行 / テスト:${testLen}行` : `${trainLen}行検出`;
+            updateFeatureCheckboxes(headers, trainCounts);
+            lblRowsCount.innerText = isDual ? `教師:${trainLen}行 / テスト:${testLen}行` : `${trainLen}行検出`;
 
             mapTargetCol.onchange = () => {
-                updateFeatureCheckboxes(headers, counts);
+                updateFeatureCheckboxes(headers, trainCounts);
                 updateArchitecturePreview();
             };
             updateArchitecturePreview();
@@ -1998,7 +2208,7 @@
                 } else {
                     input.checked = false;
                     input.disabled = true;
-                    label.innerHTML = `${header} <span style="color: #f87171; font-size: 0.8rem; margin-left: 6px; font-weight: normal;">非数値</span>`;
+                    label.innerHTML = `${escapeHtml(header)} <span style="color: #f87171; font-size: 0.8rem; margin-left: 6px; font-weight: normal;">非数値</span>`;
                     div.style.opacity = '0.5';
                     div.style.cursor = 'not-allowed';
                 }
@@ -2209,7 +2419,10 @@
             for (let i = 0; i < size; i++) { for (let j = 0; j < numFeatures; j++) means[j] += data[i][j]; }
             for (let j = 0; j < numFeatures; j++) means[j] /= size;
             for (let i = 0; i < size; i++) { for (let j = 0; j < numFeatures; j++) stds[j] += Math.pow(data[i][j] - means[j], 2); }
-            for (let j = 0; j < numFeatures; j++) { stds[j] = Math.sqrt(stds[j] / size); if (stds[j] === 0) stds[j] = 1; }
+            for (let j = 0; j < numFeatures; j++) {
+                stds[j] = Math.sqrt(stds[j] / size);
+                if (!Number.isFinite(stds[j]) || stds[j] < 1e-12) stds[j] = 1;
+            }
             return { standardized: data.map(row => row.map((val, idx) => (val - means[idx]) / stds[idx])), means, stds };
         }
         function transform(data, means, stds) { return data.map(row => row.map((val, idx) => (val - means[idx]) / (stds[idx] || 1))); }
@@ -2556,6 +2769,33 @@
             }
         }
 
+        function clearResultsDisplay(activeFolds = 1, updateMode = undefined) {
+            progressBar.style.width = '0%';
+            statLoss.innerText = '-';
+            statValLoss.innerText = '-';
+            statMae.innerText = '-';
+            statR2.innerText = '-';
+            residualStatsLabel.innerText = '平均誤差: - | 標準偏差: -';
+            if (lossChart) {
+                configureLossChartDatasets(activeFolds);
+                lossChart.update(updateMode);
+            }
+            if (predChart) {
+                predChart.data.datasets[0].data = [];
+                predChart.data.datasets[1].data = [];
+                delete predChart.options.scales.x.min;
+                delete predChart.options.scales.x.max;
+                delete predChart.options.scales.y.min;
+                delete predChart.options.scales.y.max;
+                predChart.update(updateMode);
+            }
+            if (residualChart) {
+                residualChart.data.labels = [];
+                residualChart.data.datasets[0].data = [];
+                residualChart.update(updateMode);
+            }
+        }
+
         // 訓練または自動最適化のオーケストレーター
         async function runTrainingOrTuning(isTuningMode = false) {
             if (isTraining) return;
@@ -2588,12 +2828,13 @@
             const kVal = useKFold ? parseInt(paramK.value, 10) : 1;
             const isNormalize = paramNormalize.checked;
 
+            clearResultsDisplay(kVal, 'none');
+
             if (!isTuningMode) {
-                // 手動個別実行モード
+                // 単一設定実行モード（エポック数は #paramEpochs のみを独立参照）
                 tuningResultsPanel.classList.add('hidden');
                 exportAllTunedBtn.classList.add('hidden');
                 updateStatus("学習中...", "progress");
-                configureLossChartDatasets(kVal);
 
                 const cfg = {
                     opt: paramOptimizer.value, lr: paramLR.value, batch: parseInt(paramBatch.value, 10),
@@ -2629,9 +2870,10 @@
                 }
 
             } else {
-                // 自動最適化モード（検証MAE選抜でテストリークを防止・全候補を同一Fold分割で公平比較）
+                // 自動最適化モード（エポック数は #paramTuneEpochs のみを独立参照・検証MAE選抜でテストリーク防止）
                 tuningResultsPanel.classList.remove('hidden');
                 tuningTableBody.innerHTML = '';
+                if (tuneSummaryBadge) tuneSummaryBadge.innerText = '探索中...';
                 exportAllTunedBtn.classList.add('hidden');
                 allTunedRuns = [];
                 updateStatus("最適化中...", "progress");
@@ -2671,6 +2913,7 @@
 
                     for (let i = 0; i < candidateConfigs.length; i++) {
                         const c = candidateConfigs[i];
+                        if (tuneSummaryBadge) tuneSummaryBadge.innerText = `探索中 (${i + 1}/${candidateConfigs.length})`;
                         updateStatus(`自動探索中: 試行 ${i + 1} / ${candidateConfigs.length} Opt: ${c.opt}, LR: ${c.lr}, Batch: ${c.batch}...`, "progress");
 
                         // 全試行で同一のFold分割・バッチシャッフル基準を使い公平比較
@@ -2745,11 +2988,13 @@
                         }
                     }
 
+                    if (tuneSummaryBadge) tuneSummaryBadge.innerText = '完了';
                     finalizeTrainingUI(bestRun);
                     if (paramAutoSaveAll.checked) exportAllTunedBtn.classList.remove('hidden');
                     updateStatus(`最適化完了 検証MAE: ${bestValMae.toFixed(4)} / テストMAE: ${bestRun.metrics.mae.toFixed(4)}`, "success");
                 } catch (err) {
                     console.error(err);
+                    if (tuneSummaryBadge) tuneSummaryBadge.innerText = 'エラー';
                     updateStatus("最適化エラー: " + err.message, "error");
                 } finally {
                     isTraining = false; trainBtn.disabled = false; tuneBtn.disabled = false;
@@ -2817,7 +3062,7 @@
             const blob = new Blob([JSON.stringify(modelPackage, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url; a.download = `best-model-${modelPackage.target}.json`;
+            a.href = url; a.download = `best-model-${sanitizeFilenamePart(modelPackage.target)}.json`;
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }
@@ -2837,23 +3082,45 @@
             const blob = new Blob([JSON.stringify(trainingHistory, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url; a.download = `training-history-${trainingHistory.metadata.target || 'model'}.json`;
+            a.href = url; a.download = `training-history-${sanitizeFilenamePart(trainingHistory.metadata.target || 'model')}.json`;
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }
 
         async function loadPackageIntoInference(parsed, sourceName = '学習モデル') {
+            if (!parsed || typeof parsed !== 'object') {
+                throw new Error("無効なJSONデータです");
+            }
+            if (Array.isArray(parsed)) {
+                throw new Error("全試行データJSONです。「モデル保存」で出力した単一モデルJSONを選択してください");
+            }
+            if (parsed.epochs && parsed.metadata && !parsed.folds) {
+                throw new Error("学習履歴JSONです。「モデル保存」で出力したモデルJSONを選択してください");
+            }
+            if (!Array.isArray(parsed.features) || parsed.features.length === 0 || !parsed.target || !Number.isInteger(parsed.k) || parsed.k < 1 || !Array.isArray(parsed.folds) || parsed.folds.length < parsed.k) {
+                throw new Error("モデルJSONの形式が不正です");
+            }
+
+            const reconstructedFolds = [];
+            try {
+                for (let k = 0; k < parsed.k; k++) {
+                    const f = parsed.folds[k];
+                    if (!f || !f.modelTopology || !f.weightSpecs || typeof f.weightDataB64 !== 'string') {
+                        throw new Error(`Fold ${k + 1} の重みまたは構造データが不正です`);
+                    }
+                    const artifacts = { modelTopology: f.modelTopology, weightSpecs: f.weightSpecs, weightData: base64ToArrayBuffer(f.weightDataB64) };
+                    const model = await tf.loadLayersModel(tf.io.fromMemory(artifacts));
+                    reconstructedFolds.push({ means: f.means, stds: f.stds, targetMeans: f.targetMeans, targetStds: f.targetStds, model });
+                }
+            } catch (loadErr) {
+                reconstructedFolds.forEach(rf => { if (rf.model) rf.model.dispose(); });
+                throw loadErr;
+            }
+
             if (importedPackage && importedPackage.folds) {
                 importedPackage.folds.forEach(f => { if (f.model) f.model.dispose(); });
             }
             loadedModelName.innerText = sourceName;
-            const reconstructedFolds = [];
-            for (let k = 0; k < parsed.k; k++) {
-                const f = parsed.folds[k];
-                const artifacts = { modelTopology: f.modelTopology, weightSpecs: f.weightSpecs, weightData: base64ToArrayBuffer(f.weightDataB64) };
-                const model = await tf.loadLayersModel(tf.io.fromMemory(artifacts));
-                reconstructedFolds.push({ means: f.means, stds: f.stds, targetMeans: f.targetMeans, targetStds: f.targetStds, model });
-            }
             importedPackage = {
                 features: parsed.features, target: parsed.target, normalize: parsed.normalize,
                 globalMeans: parsed.globalMeans, globalMins: parsed.globalMins, globalMaxs: parsed.globalMaxs,
@@ -2869,17 +3136,17 @@
             if (parsed.trainingConfig && modelParamsDetails && modelParamsGrid) {
                 const cfg = parsed.trainingConfig;
                 modelParamsGrid.innerHTML = `
-                    <div><strong>シード値:</strong> <span style="color:#38bdf8;">${cfg.seed !== null && cfg.seed !== undefined ? cfg.seed : 'ランダム'}</span></div>
-                    <div><strong>エポック:</strong> ${cfg.epochs} 回</div>
-                    <div><strong>アルゴリズム:</strong> ${cfg.optimizer ? cfg.optimizer.toUpperCase() : '-'}</div>
-                    <div><strong>学習率:</strong> ${cfg.learningRate}</div>
-                    <div><strong>バッチサイズ:</strong> ${cfg.batchSize}</div>
-                    <div><strong>訓練比率:</strong> ${cfg.uploadMode === 'dual' ? `手動 (${cfg.trainSamples}:${cfg.testSamples})` : `${cfg.trainSplitPercent}%`}</div>
+                    <div><strong>シード値:</strong> <span style="color:#38bdf8;">${cfg.seed !== null && cfg.seed !== undefined ? escapeHtml(cfg.seed) : 'ランダム'}</span></div>
+                    <div><strong>エポック:</strong> ${escapeHtml(cfg.epochs)} 回</div>
+                    <div><strong>アルゴリズム:</strong> ${cfg.optimizer ? escapeHtml(String(cfg.optimizer).toUpperCase()) : '-'}</div>
+                    <div><strong>学習率:</strong> ${escapeHtml(cfg.learningRate)}</div>
+                    <div><strong>バッチサイズ:</strong> ${escapeHtml(cfg.batchSize)}</div>
+                    <div><strong>訓練比率:</strong> ${cfg.uploadMode === 'dual' ? `手動 (${escapeHtml(cfg.trainSamples)}:${escapeHtml(cfg.testSamples)})` : `${escapeHtml(cfg.trainSplitPercent)}%`}</div>
                     <div><strong>標準化:</strong> ${cfg.normalize ? 'あり' : 'なし'}</div>
                     <div><strong>検証MAE:</strong> ${cfg.evaluatedValMetrics && Number.isFinite(cfg.evaluatedValMetrics.mae) ? cfg.evaluatedValMetrics.mae.toFixed(4) : '-'}</div>
                     <div><strong>テストMAE:</strong> ${cfg.evaluatedMetrics && Number.isFinite(cfg.evaluatedMetrics.mae) ? cfg.evaluatedMetrics.mae.toFixed(4) : '-'}</div>
                     <div style="grid-column: span 2; font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">
-                        学習日時: ${cfg.trainedAt ? new Date(cfg.trainedAt).toLocaleString() : '-'}
+                        学習日時: ${cfg.trainedAt ? escapeHtml(new Date(cfg.trainedAt).toLocaleString()) : '-'}
                     </div>
                 `;
                 modelParamsDetails.classList.remove('hidden');
@@ -2901,7 +3168,7 @@
                     const parsed = JSON.parse(e.target.result);
                     await loadPackageIntoInference(parsed, file.name);
                 } catch (err) {
-                    loadedModelName.innerHTML = `<span style="color: #ef4444;">読込失敗: ${err.message}</span>`;
+                    loadedModelName.innerHTML = `<span style="color: #ef4444;">読込失敗: ${escapeHtml(err.message)}</span>`;
                 }
             };
             reader.readAsText(file);
@@ -2993,9 +3260,10 @@
                     runInferenceCalculation();
                 });
                 numInput.addEventListener('input', () => {
-                    if (numInput.value !== "") {
-                        const valNum = Number(numInput.value);
-                        if (!isNaN(valNum)) {
+                    const trimmed = numInput.value.trim();
+                    if (trimmed !== "") {
+                        const valNum = Number(trimmed);
+                        if (Number.isFinite(valNum)) {
                             range.value = valNum;
                             checkExtrap(valNum);
                             runInferenceCalculation();
@@ -3003,15 +3271,18 @@
                     }
                 });
                 numInput.addEventListener('change', () => {
-                    if (numInput.value !== "") {
-                        const valNum = Number(numInput.value);
-                        if (!isNaN(valNum)) {
-                            numInput.value = formatFeatureInputValue(valNum);
-                            range.value = valNum;
-                            checkExtrap(valNum);
-                            runInferenceCalculation();
-                        }
+                    const trimmed = numInput.value.trim();
+                    const valNum = trimmed !== "" ? Number(trimmed) : NaN;
+                    if (Number.isFinite(valNum)) {
+                        numInput.value = formatFeatureInputValue(valNum);
+                        range.value = valNum;
+                        checkExtrap(valNum);
+                    } else {
+                        const fallback = Number(range.value);
+                        numInput.value = formatFeatureInputValue(fallback);
+                        checkExtrap(fallback);
                     }
+                    runInferenceCalculation();
                 });
 
                 checkExtrap(def);
@@ -3026,8 +3297,11 @@
             const rawVals = [];
             importedPackage.features.forEach((feat, idx) => {
                 const inp = document.getElementById(`inf_val_${idx}`);
-                const valNum = inp && inp.value !== '' ? Number(inp.value) : 0;
-                rawVals.push(Number.isFinite(valNum) ? valNum : 0);
+                const rngEl = document.getElementById(`inf_range_${idx}`);
+                const trimmed = inp ? inp.value.trim() : '';
+                const parsedNum = trimmed !== '' ? Number(trimmed) : NaN;
+                const fallbackNum = rngEl ? Number(rngEl.value) : 0;
+                rawVals.push(Number.isFinite(parsedNum) ? parsedNum : (Number.isFinite(fallbackNum) ? fallbackNum : 0));
             });
 
             // 多変量外挿判定
@@ -3052,6 +3326,11 @@
                         正常
                     `;
                 }
+            } else if (statusBox && badge && metrics) {
+                statusBox.classList.remove('warning');
+                badge.className = 'multivariate-badge neutral';
+                badge.innerText = '算出対象外（データ数不足）';
+                metrics.innerText = 'マハラノビス距離: - / 閾値: -';
             }
 
             let sumPred = 0;
@@ -3071,41 +3350,76 @@
 
         function resetSimulation() {
             if (isTraining) return;
-            paramSourceType.value = 'simulation'; panelSimulation.classList.remove('hidden'); panelUpload.classList.add('hidden');
-            splitRangeBox.classList.remove('hidden');
-            columnMappingArea.classList.add('hidden'); tuningResultsPanel.classList.add('hidden');
+            paramSourceType.value = 'simulation';
+            panelSimulation.classList.remove('hidden');
+            panelUpload.classList.add('hidden');
+            const singleRadio = document.querySelector('input[name="csvUploadMode"][value="single"]');
+            if (singleRadio) singleRadio.checked = true;
+            syncUploadModeUI();
+
+            columnMappingArea.classList.add('hidden');
+            tuningResultsPanel.classList.add('hidden');
             tuningTableBody.innerHTML = '';
+            if (tuneSummaryBadge) tuneSummaryBadge.innerText = '完了';
             architectureInputs.innerText = "入力層: Feature_1, Feature_2, Feature_3";
-            paramSamples.value = 100; valSamples.innerText = '100'; paramSplit.value = 80; valSplit.innerText = '80%';
-            paramEpochs.value = 100; valEpochs.innerText = '100';
-            paramKFold.checked = true; kFoldConfigArea.classList.remove('hidden'); paramK.value = 5; valK.innerText = '5';
+
+            // 共通設定の初期化
+            paramSamples.value = 100; valSamples.innerText = '100';
+            paramSplit.value = 80; valSplit.innerText = '80%';
+            paramKFold.checked = true;
+            kFoldConfigArea.classList.remove('hidden');
+            if (holdoutNoteArea) holdoutNoteArea.classList.add('hidden');
+            paramK.value = 5; valK.innerText = '5';
             paramNormalize.checked = true;
             paramUseSeed.checked = true; paramSeedVal.value = 42;
             if (seedInputArea) seedInputArea.style.opacity = '1';
             if (paramSeedVal) paramSeedVal.disabled = false;
             if (btnRandomizeSeed) btnRandomizeSeed.disabled = false;
-            paramOptimizer.value = 'adam'; paramLR.value = '0.001'; paramBatch.value = '16';
+
+            // 自動最適化モード設定の独立初期化
+            if (paramSearchType) paramSearchType.value = 'random';
+            if (paramTuneTrials) paramTuneTrials.value = '8';
+            if (paramTuneEpochs) paramTuneEpochs.value = '50';
+            if (paramAutoSaveAll) paramAutoSaveAll.checked = true;
+
+            // 単一設定実行モード設定の独立初期化
+            paramOptimizer.value = 'adam';
+            paramLR.value = '0.001';
+            paramBatch.value = '16';
+            paramEpochs.value = 100; valEpochs.innerText = '100';
+            updateSingleConfigSummary();
+
+            // CSV読込状態の初期化
             if (paramFileInput) paramFileInput.value = '';
             if (paramTrainFileInput) paramTrainFileInput.value = '';
             if (paramTestFileInput) paramTestFileInput.value = '';
             if (uploadedFileName) uploadedFileName.innerText = '未選択';
             if (uploadedTrainName) uploadedTrainName.innerText = '未選択';
             if (uploadedTestName) uploadedTestName.innerText = '未選択';
-            loadedCSVData = null; loadedTrainCSVData = null; loadedTestCSVData = null; loadedCSVHeaders = [];
+            loadedCSVData = null; loadedTrainCSVData = null; loadedTestCSVData = null;
+            loadedCSVHeaders = []; loadedTrainCSVHeaders = []; loadedTestCSVHeaders = [];
+
+            // 学習結果・グラフの初期化
             allTunedRuns = []; modelPackage = null; trainingHistory = null;
-            progressBar.style.width = '0%'; epochProgressText.classList.add('hidden');
+            epochProgressText.classList.add('hidden');
             exportArea.classList.add('hidden'); exportAllTunedBtn.classList.add('hidden');
             numTrainSamples.innerText = '-'; numTestSamples.innerText = '-'; skippedDataInfo.classList.add('hidden');
-            statLoss.innerText = '-'; statValLoss.innerText = '-'; statMae.innerText = '-'; statR2.innerText = '-';
-            residualStatsLabel.innerText = '平均誤差: - | 標準偏差: -';
-            if (lossChart) { configureLossChartDatasets(1); lossChart.update(); }
-            if (predChart) {
-                predChart.data.datasets[0].data = []; predChart.data.datasets[1].data = [];
-                delete predChart.options.scales.x.min; delete predChart.options.scales.x.max;
-                delete predChart.options.scales.y.min; delete predChart.options.scales.y.max;
-                predChart.update();
+            clearResultsDisplay(1);
+
+            // 推論タブ状態の初期化（読込済みモデルの安全なメモリ解放）
+            if (importedPackage && importedPackage.folds) {
+                importedPackage.folds.forEach(f => { if (f.model) f.model.dispose(); });
             }
-            if (residualChart) { residualChart.data.labels = []; residualChart.data.datasets[0].data = []; residualChart.update(); }
+            importedPackage = null;
+            if (paramModelInput) paramModelInput.value = '';
+            if (loadedModelName) loadedModelName.innerText = '未読込';
+            if (modelMetaInfo) modelMetaInfo.classList.add('hidden');
+            if (modelParamsDetails) modelParamsDetails.classList.add('hidden');
+            if (inferenceFormArea) inferenceFormArea.classList.add('hidden');
+            if (inferencePlaceholder) inferencePlaceholder.classList.remove('hidden');
+            if (dynamicInputsContainer) dynamicInputsContainer.innerHTML = '';
+            if (predictedResult) predictedResult.innerText = '-';
+
             updateStatus("準備完了");
         }
     </script>
