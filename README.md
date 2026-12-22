@@ -1,7 +1,13 @@
 # LLM_Made_TensorFlow_js_test お手軽機械学習
 TensorFlow.jsをAI生成コードで試してみたもの
 
-# 使い方
+# 使い方 (How to Use)
+
+## Online Version (English)
+
+Click the link below to try it out (this launches the main branch).
+
+https://fuku-ko.github.io/LLM_Made_TensorFlow_js_test/
 
 ## オンライン版
 
