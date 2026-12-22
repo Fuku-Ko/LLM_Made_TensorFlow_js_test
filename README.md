@@ -9,6 +9,8 @@ Click the link below to try it out (this launches the main branch).
 
 https://fuku-ko.github.io/LLM_Made_TensorFlow_js_test/
 
+This project is released under the **MIT License**.
+
 ## オンライン版
 
 以下のリンクをクリックして試してみてください(mainブランチのものが起動します)。
