@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>お手軽機械学習 2.0.0</title>
+    <title>お手軽機械学習 2.1.0</title>
     <!-- 完全オフライン対応のニューラルネットワーク風SVGファビコン -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e293b'/%3E%3Cline x1='8' y1='10' x2='16' y2='6' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='10' x2='16' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='22' x2='16' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='22' x2='16' y2='26' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='6' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='16' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='26' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='10' r='3' fill='%23c084fc'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23c084fc'/%3E%3Ccircle cx='16' cy='6' r='3' fill='%23818cf8'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23818cf8'/%3E%3Ccircle cx='16' cy='26' r='3' fill='%23818cf8'/%3E%3Ccircle cx='24' cy='16' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
 
@@ -407,6 +407,17 @@
             justify-content: flex-end;
             margin-bottom: 8px;
         }
+        .cdn-confirm-box {
+            background-color: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            color: #fde68a;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            text-align: left;
+        }
     </style>
 </head>
 <body>
@@ -444,6 +455,10 @@
                         </h4>
                     </div>
                 </div>
+            </div>
+
+            <div id="cdnConfirmBox" class="cdn-confirm-box hidden" role="alert" data-i18n="welcome.cdnConfirmMsg">
+                ライブラリを外部からCDNで読み込みます。進めて良いですか？
             </div>
 
             <button id="loadBtn" class="btn-load" onclick="startLoadingLibraries()">
@@ -1651,7 +1666,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2.0.0';
+        const APP_VERSION = '2.1.0';
         const LANG_STORAGE_KEY = 'easy_ml_lang';
 
         function safeGetStorage(key) {
@@ -1684,6 +1699,8 @@
                 'welcome.loadingPapa': 'PapaParse 読込中',
                 'welcome.starting': '起動中...',
                 'welcome.loadError': 'エラー: スクリプトの取得に失敗しました。',
+                'welcome.cdnConfirmMsg': 'ライブラリを外部からCDNで読み込みます。進めて良いですか？',
+                'welcome.cdnConfirmBtn': 'はい、読み込んで起動',
 
                 'header.autoTune': '自動最適化実行！',
                 'header.reset': '初期化',
@@ -2038,6 +2055,8 @@
                 'welcome.loadingPapa': 'Loading PapaParse...',
                 'welcome.starting': 'Starting...',
                 'welcome.loadError': 'Error: Failed to load required scripts.',
+                'welcome.cdnConfirmMsg': 'Libraries will be loaded from an external CDN. Do you want to continue?',
+                'welcome.cdnConfirmBtn': 'Yes, Load & Launch',
 
                 'header.autoTune': 'Auto-Optimize!',
                 'header.reset': 'Reset',
@@ -2397,11 +2416,13 @@
         const welcomeOverlay = document.getElementById('welcomeOverlay');
         const loadStatus = document.getElementById('loadStatus');
         const loadBtn = document.getElementById('loadBtn');
+        const cdnConfirmBox = document.getElementById('cdnConfirmBox');
         const sourceBadge = document.getElementById('sourceBadge');
         const badgeText = document.getElementById('badgeText');
 
         // 動的UI再描画用ステート
         let activeLibSource = 'online';
+        let isOnlineCdnConfirmed = false;
         let loaderState = { btnKey: 'welcome.launch', statusKey: null, errorMsg: '' };
         let lastStatus = { key: 'status.ready', params: {}, type: 'info', prefixKey: null, errKey: null, errParams: {}, rawDetail: '' };
         let lastDatasetCounts = null;
@@ -2561,12 +2582,28 @@
                 selectedRadio.checked = true;
                 selectedRadio.closest('.source-card').classList.add('active');
             }
+            if (isOnlineCdnConfirmed && sourceType === 'offline') {
+                isOnlineCdnConfirmed = false;
+                if (cdnConfirmBox) cdnConfirmBox.classList.add('hidden');
+                if (loadBtn && !loadBtn.disabled) {
+                    loaderState.btnKey = 'welcome.launch';
+                    loaderState.statusKey = null;
+                    renderLoaderUI();
+                }
+            } else if (!isOnlineCdnConfirmed && sourceType === 'online' && cdnConfirmBox) {
+                cdnConfirmBox.classList.add('hidden');
+            }
         }
 
-        function injectScript(src) {
+        function injectScript(src, integrity = null) {
             return new Promise((resolve, reject) => {
                 const script = document.createElement('script');
-                script.src = src; script.async = true;
+                script.src = src;
+                script.async = true;
+                if (integrity) {
+                    script.integrity = integrity;
+                    script.crossOrigin = 'anonymous';
+                }
                 script.onload = () => resolve();
                 script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
                 document.head.appendChild(script);
@@ -2576,26 +2613,47 @@
         async function startLoadingLibraries() {
             const selectedRadio = document.querySelector('input[name="libSource"]:checked');
             const selectedVal = selectedRadio ? selectedRadio.value : 'online';
+
+            if (selectedVal === 'online' && !isOnlineCdnConfirmed) {
+                isOnlineCdnConfirmed = true;
+                if (cdnConfirmBox) cdnConfirmBox.classList.remove('hidden');
+                loaderState = { btnKey: 'welcome.cdnConfirmBtn', statusKey: null, errorMsg: '' };
+                renderLoaderUI();
+                return;
+            }
+
+            if (cdnConfirmBox) cdnConfirmBox.classList.add('hidden');
             loadBtn.disabled = true;
             loaderState = { btnKey: 'welcome.loading', statusKey: 'welcome.loadingTf', errorMsg: '' };
             renderLoaderUI();
 
             let sources = selectedVal === 'online' ? {
-                tf: 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',
-                chart: 'https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.js',
-                papa: 'https://cdn.jsdelivr.net/npm/papaparse@5.7.2/papaparse.min.js'
+                tf: {
+                    url: 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',
+                    integrity: 'sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre'
+                },
+                chart: {
+                    url: 'https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.js',
+                    integrity: 'sha384-TX/f1lZ1ZdNiOfK82U+1WdqZ2ROz/gZ1YoyFc8Dpf0ufPTgbFQHjAG1Ef1U5hGGo'
+                },
+                papa: {
+                    url: 'https://cdn.jsdelivr.net/npm/papaparse@5.7.2/papaparse.min.js',
+                    integrity: 'sha384-/HGnRi2Ej2h2bnS4VpWRnrB7uyzCvpJC32TbogOmorvnZYHNXz3bd73C42Msq7a2'
+                }
             } : {
-                tf: 'js/tf.min.js', chart: 'js/chart.umd.js', papa: 'js/papaparse.min.js'
+                tf: { url: 'js/tf.min.js', integrity: null },
+                chart: { url: 'js/chart.umd.js', integrity: null },
+                papa: { url: 'js/papaparse.min.js', integrity: null }
             };
 
             try {
-                if (typeof tf === 'undefined') await injectScript(sources.tf);
+                if (typeof tf === 'undefined') await injectScript(sources.tf.url, sources.tf.integrity);
                 loaderState.statusKey = 'welcome.loadingChart';
                 renderLoaderUI();
-                if (typeof Chart === 'undefined') await injectScript(sources.chart);
+                if (typeof Chart === 'undefined') await injectScript(sources.chart.url, sources.chart.integrity);
                 loaderState.statusKey = 'welcome.loadingPapa';
                 renderLoaderUI();
-                if (typeof Papa === 'undefined') await injectScript(sources.papa);
+                if (typeof Papa === 'undefined') await injectScript(sources.papa.url, sources.papa.integrity);
 
                 activeLibSource = selectedVal;
                 loaderState.statusKey = 'welcome.starting';
@@ -2611,6 +2669,7 @@
             } catch (err) {
                 console.error(err);
                 loadBtn.disabled = false;
+                isOnlineCdnConfirmed = (selectedVal === 'online');
                 loaderState = { btnKey: 'welcome.retry', statusKey: 'welcome.loadError', errorMsg: err.message || '' };
                 renderLoaderUI();
             }
