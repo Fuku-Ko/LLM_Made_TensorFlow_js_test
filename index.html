@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>お手軽機械学習 2.1.1</title>
+    <title>お手軽機械学習 2.2.0</title>
     <!-- 完全オフライン対応のニューラルネットワーク風SVGファビコン -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e293b'/%3E%3Cline x1='8' y1='10' x2='16' y2='6' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='10' x2='16' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='22' x2='16' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='8' y1='22' x2='16' y2='26' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='6' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='16' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Cline x1='16' y1='26' x2='24' y2='16' stroke='%23475569' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='10' r='3' fill='%23c084fc'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23c084fc'/%3E%3Ccircle cx='16' cy='6' r='3' fill='%23818cf8'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23818cf8'/%3E%3Ccircle cx='16' cy='26' r='3' fill='%23818cf8'/%3E%3Ccircle cx='24' cy='16' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
 
@@ -70,7 +70,9 @@
         p.subtitle { color: #94a3b8; font-size: 1rem; margin-top: 6px; }
         .badge { background-color: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3); padding: 6px 14px; border-radius: 9999px; font-size: 0.9rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
         .btn-reset { background-color: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 10px 18px; border-radius: 6px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
-        .btn-reset:hover { background-color: #334155; color: #ffffff; }
+        .btn-reset:hover:not(:disabled) { background-color: #334155; color: #ffffff; }
+        .btn-reset:disabled { opacity: 0.5; cursor: not-allowed; }
+        .app-footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid #1e293b; display: flex; justify-content: flex-end; align-items: center; }
 
         /* 常に一列（シングルカラム）で上から下へ流れるコンテナ */
         .single-column-flow {
@@ -89,6 +91,8 @@
         .advanced-summary::after { content: "▼"; font-size: 0.85rem; transition: transform 0.2s; }
         .advanced-settings[open] .advanced-summary::after { transform: rotate(180deg); }
         .advanced-content { padding: 16px; border-top: 1px solid #334155; display: flex; flex-direction: column; gap: 14px; }
+        .common-settings-box { background-color: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 8px; margin-top: 18px; margin-bottom: 0; }
+        .common-settings-box .advanced-summary { color: #f1f5f9; font-size: 1.05rem; font-weight: 800; padding: 16px 18px; }
 
         .form-group { margin-bottom: 16px; }
         .form-group label { display: block; font-size: 0.95rem; font-weight: 600; color: #94a3b8; margin-bottom: 6px; }
@@ -156,6 +160,8 @@
         .btn-train:hover { background-color: #0369a1; }
         .btn-train:active { transform: scale(0.98); }
         .btn-train:disabled { background-color: #475569; cursor: not-allowed; opacity: 0.6; }
+        .btn-easy { width: auto; background-color: #059669; padding: 10px 18px; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25); }
+        .btn-easy:hover:not(:disabled) { background-color: #047857; }
         .btn-export { background-color: #059669; margin-top: 15px; }
         .btn-export:hover { background-color: #047857; }
         .export-card { background-color: rgba(16, 185, 129, 0.05); border: 1px dashed rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 14px; margin-top: 15px; text-align: center; }
@@ -489,11 +495,10 @@
                 <h1 style="margin-top: 6px;" data-i18n="app.title">お手軽機械学習</h1>
             </div>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                <button id="tuneBtnHeader" class="btn-train" style="width: auto; background-color: #0891b2; padding: 10px 18px; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(6, 182, 212, 0.25);" disabled>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                    <span data-i18n="header.autoTune">自動最適化実行！</span>
+                <button id="easyModeBtn" class="btn-train btn-easy" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span data-i18n="header.easyMode">お手軽モード</span>
                 </button>
-                <button id="resetDemoBtn" class="btn-reset" data-i18n="header.reset">初期化</button>
                 <div class="lang-switch" role="group" aria-label="Language">
                     <button type="button" class="lang-btn active" data-lang-btn="ja" onclick="setLanguage('ja')">JA</button>
                     <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
@@ -625,122 +630,7 @@
                     </div>
                 </div>
 
-                <!-- 共通データ分割・検証・前処理・乱数シード設定（両実行モード共通・枠外） -->
-                <div style="background-color: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 8px; padding: 16px; margin-top: 18px; display: flex; flex-direction: column; gap: 14px;">
-                    <div id="splitRangeBox">
-                        <div class="range-container">
-                            <label style="font-size: 0.95rem; color: #94a3b8; font-weight: 600;" data-i18n="config.trainRatio">訓練データ割合</label>
-                            <span id="valSplit" class="range-val" style="font-size: 1.05rem;">80%</span>
-                        </div>
-                        <input type="range" id="paramSplit" min="50" max="90" step="5" value="80">
-                    </div>
-
-                    <div>
-                        <div class="toggle-container" style="margin-bottom: 8px;">
-                            <label class="switch">
-                                <input type="checkbox" id="paramKFold" checked>
-                                <span class="slider"></span>
-                            </label>
-                            <span style="font-size: 1rem; font-weight: 600; color: #f1f5f9;" data-i18n="config.crossValidation">交差検証</span>
-                        </div>
-                        <div id="kFoldConfigArea" style="border-left: 2px solid #334155; padding-left: 10px; margin-left: 6px;">
-                            <div class="range-container">
-                                <label style="font-size: 0.95rem; color: #94a3b8;" data-i18n="config.numFolds">分割数</label>
-                                <span id="valK" class="range-val" style="font-size: 1.05rem;">5</span>
-                            </div>
-                            <input type="range" id="paramK" min="2" max="10" step="1" value="5">
-                        </div>
-                        <div id="holdoutNoteArea" class="hidden"></div>
-                    </div>
-
-                    <div class="toggle-container">
-                        <label class="switch">
-                            <input type="checkbox" id="paramNormalize" checked>
-                            <span class="slider"></span>
-                        </label>
-                        <span style="font-size: 1rem; font-weight: 600; color: #f1f5f9;" data-i18n="config.standardize">標準化</span>
-                    </div>
-
-                    <div style="border-top: 1px solid #33415580; padding-top: 14px;">
-                        <div class="toggle-container" style="margin-bottom: 8px;">
-                            <label class="switch">
-                                <input type="checkbox" id="paramUseSeed" checked>
-                                <span class="slider"></span>
-                            </label>
-                            <span style="font-size: 1rem; font-weight: 700; color: #f1f5f9;" data-i18n="config.fixSeed">乱数シード固定</span>
-                        </div>
-                        <div id="seedInputArea" style="border-left: 2px solid #06b6d4; padding-left: 10px; margin-left: 6px; display: flex; align-items: center; gap: 8px;">
-                            <div style="flex: 1;">
-                                <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 2px;" data-i18n="config.seedValue">シード値</label>
-                                <input type="number" id="paramSeedVal" value="42" style="width: 100%; background-color: #0f172a; border: 1px solid #334155; color: #f1f5f9; padding: 6px 10px; border-radius: 6px; font-size: 0.95rem; outline: none;">
-                            </div>
-                            <button type="button" id="btnRandomizeSeed" style="margin-top: 18px; background-color: #334155; color: #f1f5f9; border: 1px solid #475569; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
-                                    <circle cx="12" cy="12" r="1" fill="currentColor"/>
-                                    <circle cx="16" cy="8" r="1" fill="currentColor"/>
-                                    <circle cx="8" cy="8" r="1" fill="currentColor"/>
-                                    <circle cx="8" cy="16" r="1" fill="currentColor"/>
-                                    <circle cx="16" cy="16" r="1" fill="currentColor"/>
-                                </svg>
-                                <span data-i18n="config.changeSeed">変更</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 自動最適化モード -->
-                <div style="background-color: rgba(15, 23, 42, 0.6); border: 1px solid #0891b2; border-radius: 8px; padding: 18px; margin-top: 18px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-                        <div style="font-size: 1.1rem; color: #22d3ee; font-weight: 800; display: flex; align-items: center; gap: 8px;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                            <span data-i18n="tune.modeTitle">自動最適化モード</span>
-                        </div>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; align-items: end;">
-                        <div>
-                            <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 4px;" data-i18n="tune.searchType">探索方式</label>
-                            <select id="paramSearchType" style="padding: 8px; font-size: 0.95rem;">
-                                <option value="random" data-i18n="tune.searchRandom">ランダム</option>
-                                <option value="grid" data-i18n="tune.searchGrid">グリッド</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 4px;" data-i18n="tune.numTrials">試行回数</label>
-                            <select id="paramTuneTrials" style="padding: 8px; font-size: 0.95rem;">
-                                <option value="6" data-i18n="tune.trials6">6回</option>
-                                <option value="8" selected data-i18n="tune.trials8">8回</option>
-                                <option value="12" data-i18n="tune.trials12">12回</option>
-                                <option value="48" data-i18n="tune.trials48">48回</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 4px;" data-i18n="common.epochs">エポック数</label>
-                            <select id="paramTuneEpochs" style="padding: 8px; font-size: 0.95rem;">
-                                <option value="30" data-i18n="tune.epochs30">30回</option>
-                                <option value="50" selected data-i18n="tune.epochs50">50回</option>
-                                <option value="100" data-i18n="tune.epochs100">100回</option>
-                                <option value="150" data-i18n="tune.epochs150">150回</option>
-                                <option value="300" data-i18n="tune.epochs300">300回</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-                        <label class="toggle-container" style="font-size: 0.85rem;">
-                            <input type="checkbox" id="paramAutoSaveAll" checked>
-                            <span data-i18n="tune.keepAllTrials">全試行データを保持</span>
-                        </label>
-                    </div>
-
-                    <button id="tuneBtn" class="btn-train" style="background-color: #0891b2; font-size: 1.05rem;" disabled>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                        <span data-i18n="header.autoTune">自動最適化実行！</span>
-                    </button>
-                </div>
-
-                <!-- 単一設定実行モード -->
+                <!-- Box 1: 単一設定実行モード -->
                 <div style="background-color: rgba(15, 23, 42, 0.6); border: 1px solid #0284c7; border-radius: 8px; padding: 18px; margin-top: 18px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
                         <div style="font-size: 1.1rem; color: #38bdf8; font-weight: 800; display: flex; align-items: center; gap: 8px;">
@@ -803,6 +693,140 @@
                         <span data-i18n="single.runBtn">この設定で実行</span>
                     </button>
                 </div>
+
+                <!-- Box 2: 自動最適化モード -->
+                <div style="background-color: rgba(15, 23, 42, 0.6); border: 1px solid #0891b2; border-radius: 8px; padding: 18px; margin-top: 18px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                        <div style="font-size: 1.1rem; color: #22d3ee; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            <span data-i18n="tune.modeTitle">自動最適化モード</span>
+                        </div>
+                    </div>
+
+                    <details class="advanced-settings" style="margin-top: 0; margin-bottom: 14px;">
+                        <summary class="advanced-summary">
+                            <span style="display: inline-flex; align-items: center; gap: 8px;" data-i18n="single.advanced">
+                                詳細設定
+                            </span>
+                            <span id="tuneConfigSummaryLabel" style="font-size: 0.8rem; color: #94a3b8; font-weight: 600; margin-left: auto; margin-right: 10px;">ランダム / 8回 / 50回</span>
+                        </summary>
+                        <div class="advanced-content">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: end;">
+                                <div>
+                                    <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 4px;" data-i18n="tune.searchType">探索方式</label>
+                                    <select id="paramSearchType" style="padding: 8px; font-size: 0.95rem;">
+                                        <option value="random" data-i18n="tune.searchRandom">ランダム</option>
+                                        <option value="grid" data-i18n="tune.searchGrid">グリッド</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 4px;" data-i18n="tune.numTrials">試行回数</label>
+                                    <select id="paramTuneTrials" style="padding: 8px; font-size: 0.95rem;">
+                                        <option value="6" data-i18n="tune.trials6">6回</option>
+                                        <option value="8" selected data-i18n="tune.trials8">8回</option>
+                                        <option value="12" data-i18n="tune.trials12">12回</option>
+                                        <option value="48" data-i18n="tune.trials48">48回</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 4px;" data-i18n="common.epochs">エポック数</label>
+                                    <select id="paramTuneEpochs" style="padding: 8px; font-size: 0.95rem;">
+                                        <option value="30" data-i18n="tune.epochs30">30回</option>
+                                        <option value="50" selected data-i18n="tune.epochs50">50回</option>
+                                        <option value="100" data-i18n="tune.epochs100">100回</option>
+                                        <option value="150" data-i18n="tune.epochs150">150回</option>
+                                        <option value="300" data-i18n="tune.epochs300">300回</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                <label class="toggle-container" style="font-size: 0.85rem;">
+                                    <input type="checkbox" id="paramAutoSaveAll" checked>
+                                    <span data-i18n="tune.keepAllTrials">全試行データを保持</span>
+                                </label>
+                            </div>
+                        </div>
+                    </details>
+
+                    <button id="tuneBtn" class="btn-train" style="background-color: #0891b2; font-size: 1.05rem;" disabled>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span data-i18n="header.autoTune">自動最適化実行！</span>
+                    </button>
+                </div>
+
+                <!-- Box 3: 共通設定（折りたたみタブ形式・案A） -->
+                <details class="advanced-settings common-settings-box">
+                    <summary class="advanced-summary">
+                        <span style="display: inline-flex; align-items: center; gap: 8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #94a3b8;"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                            <span data-i18n="commonConfig.title">共通設定</span>
+                        </span>
+                        <span id="commonConfigSummaryLabel" style="font-size: 0.8rem; color: #94a3b8; font-weight: 600; margin-left: auto; margin-right: 10px;">80% / 5-Fold / 標準化ON / Seed: 42</span>
+                    </summary>
+                    <div class="advanced-content">
+                        <div id="splitRangeBox">
+                            <div class="range-container">
+                                <label style="font-size: 0.95rem; color: #94a3b8; font-weight: 600;" data-i18n="config.trainRatio">訓練データ割合</label>
+                                <span id="valSplit" class="range-val" style="font-size: 1.05rem;">80%</span>
+                            </div>
+                            <input type="range" id="paramSplit" min="50" max="90" step="5" value="80">
+                        </div>
+
+                        <div>
+                            <div class="toggle-container" style="margin-bottom: 8px;">
+                                <label class="switch">
+                                    <input type="checkbox" id="paramKFold" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span style="font-size: 1rem; font-weight: 600; color: #f1f5f9;" data-i18n="config.crossValidation">交差検証</span>
+                            </div>
+                            <div id="kFoldConfigArea" style="border-left: 2px solid #334155; padding-left: 10px; margin-left: 6px;">
+                                <div class="range-container">
+                                    <label style="font-size: 0.95rem; color: #94a3b8;" data-i18n="config.numFolds">分割数</label>
+                                    <span id="valK" class="range-val" style="font-size: 1.05rem;">5</span>
+                                </div>
+                                <input type="range" id="paramK" min="2" max="10" step="1" value="5">
+                            </div>
+                            <div id="holdoutNoteArea" class="hidden"></div>
+                        </div>
+
+                        <div class="toggle-container">
+                            <label class="switch">
+                                <input type="checkbox" id="paramNormalize" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 1rem; font-weight: 600; color: #f1f5f9;" data-i18n="config.standardize">標準化</span>
+                        </div>
+
+                        <div style="border-top: 1px solid #33415580; padding-top: 14px;">
+                            <div class="toggle-container" style="margin-bottom: 8px;">
+                                <label class="switch">
+                                    <input type="checkbox" id="paramUseSeed" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span style="font-size: 1rem; font-weight: 700; color: #f1f5f9;" data-i18n="config.fixSeed">乱数シード固定</span>
+                            </div>
+                            <div id="seedInputArea" style="border-left: 2px solid #06b6d4; padding-left: 10px; margin-left: 6px; display: flex; align-items: center; gap: 8px;">
+                                <div style="flex: 1;">
+                                    <label style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 2px;" data-i18n="config.seedValue">シード値</label>
+                                    <input type="number" id="paramSeedVal" value="42" style="width: 100%; background-color: #0f172a; border: 1px solid #334155; color: #f1f5f9; padding: 6px 10px; border-radius: 6px; font-size: 0.95rem; outline: none;">
+                                </div>
+                                <button type="button" id="btnRandomizeSeed" style="margin-top: 18px; background-color: #334155; color: #f1f5f9; border: 1px solid #475569; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                                        <circle cx="12" cy="12" r="1" fill="currentColor"/>
+                                        <circle cx="16" cy="8" r="1" fill="currentColor"/>
+                                        <circle cx="8" cy="8" r="1" fill="currentColor"/>
+                                        <circle cx="8" cy="16" r="1" fill="currentColor"/>
+                                        <circle cx="16" cy="16" r="1" fill="currentColor"/>
+                                    </svg>
+                                    <span data-i18n="config.changeSeed">変更</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
             </div>
 
             <!-- 最適化モードの結果一覧パネル -->
@@ -1673,10 +1697,14 @@
                 </div>
             </details>
         </div>
+
+        <footer class="app-footer">
+            <button id="resetDemoBtn" class="btn-reset" data-i18n="header.reset">初期化</button>
+        </footer>
     </div>
 
     <script>
-        const APP_VERSION = '2.1.1';
+        const APP_VERSION = '2.2.0';
         const LANG_STORAGE_KEY = 'easy_ml_lang';
 
         function safeGetStorage(key) {
@@ -1712,6 +1740,7 @@
                 'welcome.cdnConfirmMsg': 'ライブラリを外部CDN（jsDelivr）から読み込みます。進めて良いですか？<ul class="cdn-lib-list"><li>TensorFlow.js (v4.22.0)</li><li>Chart.js (v4.6.3)</li><li>PapaParse (v5.7.2)</li></ul>',
                 'welcome.cdnConfirmBtn': 'ライブラリを読み込んで起動',
 
+                'header.easyMode': 'お手軽モード',
                 'header.autoTune': '自動最適化実行！',
                 'header.reset': '初期化',
 
@@ -1749,7 +1778,17 @@
                 'config.seedValue': 'シード値',
                 'config.changeSeed': '変更',
 
+                'commonConfig.title': '共通設定',
+                'commonConfig.splitManual': '手動分割',
+                'commonConfig.cvOnFmt': '{k}-Fold',
+                'commonConfig.cvOff': 'CVなし',
+                'commonConfig.normOn': '標準化ON',
+                'commonConfig.normOff': '標準化OFF',
+                'commonConfig.seedOnFmt': 'Seed: {seed}',
+                'commonConfig.seedOff': 'Seed: ランダム',
+
                 'tune.modeTitle': '自動最適化モード',
+                'tune.summaryFmt': '{search} / {trials}回 / {epochs}回',
                 'tune.searchType': '探索方式',
                 'tune.searchRandom': 'ランダム',
                 'tune.searchGrid': 'グリッド',
@@ -2068,6 +2107,7 @@
                 'welcome.cdnConfirmMsg': 'The following libraries will be loaded from an external CDN (jsDelivr). Do you want to continue?<ul class="cdn-lib-list"><li>TensorFlow.js (v4.22.0)</li><li>Chart.js (v4.6.3)</li><li>PapaParse (v5.7.2)</li></ul>',
                 'welcome.cdnConfirmBtn': 'Load Libraries & Launch',
 
+                'header.easyMode': 'Easy Mode',
                 'header.autoTune': 'Auto-Optimize!',
                 'header.reset': 'Reset',
 
@@ -2105,7 +2145,17 @@
                 'config.seedValue': 'Seed Value',
                 'config.changeSeed': 'Randomize',
 
+                'commonConfig.title': 'Common Settings',
+                'commonConfig.splitManual': 'Manual Split',
+                'commonConfig.cvOnFmt': '{k}-Fold',
+                'commonConfig.cvOff': 'No CV',
+                'commonConfig.normOn': 'Std ON',
+                'commonConfig.normOff': 'Std OFF',
+                'commonConfig.seedOnFmt': 'Seed: {seed}',
+                'commonConfig.seedOff': 'Seed: Random',
+
                 'tune.modeTitle': 'Auto-Optimization Mode',
+                'tune.summaryFmt': '{search} / {trials} trials / {epochs} epochs',
                 'tune.searchType': 'Search',
                 'tune.searchRandom': 'Random',
                 'tune.searchGrid': 'Grid',
@@ -2693,7 +2743,7 @@
         let paramSamples, valSamples, paramSplit, valSplit, paramEpochs, valEpochs, paramNormalize, paramOptimizer, paramLR, paramBatch, singleConfigSummaryLabel;
         let paramKFold, kFoldConfigArea, holdoutNoteArea, paramK, valK;
         let paramUseSeed, seedInputArea, paramSeedVal, btnRandomizeSeed;
-        let trainBtn, tuneBtn, tuneBtnHeader, paramSearchType, paramTuneTrials, paramTuneEpochs, paramAutoSaveAll, tuningResultsPanel, tuningTableBody, tuneSummaryBadge;
+        let trainBtn, tuneBtn, easyModeBtn, paramSearchType, paramTuneTrials, paramTuneEpochs, paramAutoSaveAll, tuneConfigSummaryLabel, commonConfigSummaryLabel, tuningResultsPanel, tuningTableBody, tuneSummaryBadge;
         let resetDemoBtn, statusBadge, epochProgressText, progressBar, architectureInputs;
         let numTrainSamples, numTestSamples, statLoss, statValLoss, statMae, statR2, skippedDataInfo;
         let exportArea, exportModelBtn, exportAllTunedBtn, exportHistoryBtn;
@@ -2747,8 +2797,10 @@
             paramKFold = document.getElementById('paramKFold'); kFoldConfigArea = document.getElementById('kFoldConfigArea'); holdoutNoteArea = document.getElementById('holdoutNoteArea'); paramK = document.getElementById('paramK'); valK = document.getElementById('valK');
             paramUseSeed = document.getElementById('paramUseSeed'); seedInputArea = document.getElementById('seedInputArea'); paramSeedVal = document.getElementById('paramSeedVal'); btnRandomizeSeed = document.getElementById('btnRandomizeSeed');
 
-            trainBtn = document.getElementById('trainBtn'); tuneBtn = document.getElementById('tuneBtn'); tuneBtnHeader = document.getElementById('tuneBtnHeader');
+            trainBtn = document.getElementById('trainBtn'); tuneBtn = document.getElementById('tuneBtn'); easyModeBtn = document.getElementById('easyModeBtn');
             paramSearchType = document.getElementById('paramSearchType'); paramTuneTrials = document.getElementById('paramTuneTrials'); paramTuneEpochs = document.getElementById('paramTuneEpochs'); paramAutoSaveAll = document.getElementById('paramAutoSaveAll');
+            tuneConfigSummaryLabel = document.getElementById('tuneConfigSummaryLabel');
+            commonConfigSummaryLabel = document.getElementById('commonConfigSummaryLabel');
             tuningResultsPanel = document.getElementById('tuningResultsPanel'); tuningTableBody = document.getElementById('tuningTableBody'); tuneSummaryBadge = document.getElementById('tuneSummaryBadge');
 
             resetDemoBtn = document.getElementById('resetDemoBtn'); statusBadge = document.getElementById('statusBadge');
@@ -2766,8 +2818,10 @@
             predictedResult = document.getElementById('predictedResult'); predResultTitle = document.getElementById('predResultTitle'); targetUnitLabel = document.getElementById('targetUnitLabel');
 
             trainBtn.disabled = false; tuneBtn.disabled = false;
-            if (tuneBtnHeader) tuneBtnHeader.disabled = false;
+            if (easyModeBtn) easyModeBtn.disabled = false;
             updateSingleConfigSummary();
+            updateTuneConfigSummary();
+            updateCommonConfigSummary();
             syncUploadModeUI();
             updateStatusKey('status.ready');
             setupCharts();
@@ -2829,6 +2883,45 @@
             lbl.innerText = t('single.summaryFmt', { opt: optName, lr: lrEl.value, batch: batchEl.value, epochs: epEl.value });
         }
 
+        function updateTuneConfigSummary() {
+            const lbl = tuneConfigSummaryLabel || document.getElementById('tuneConfigSummaryLabel');
+            const searchEl = paramSearchType || document.getElementById('paramSearchType');
+            const trialsEl = paramTuneTrials || document.getElementById('paramTuneTrials');
+            const epEl = paramTuneEpochs || document.getElementById('paramTuneEpochs');
+            if (!lbl || !searchEl || !trialsEl || !epEl) return;
+            const searchName = searchEl.value === 'grid' ? t('tune.searchGrid') : t('tune.searchRandom');
+            lbl.innerText = t('tune.summaryFmt', { search: searchName, trials: trialsEl.value, epochs: epEl.value });
+        }
+
+        function updateCommonConfigSummary() {
+            const lbl = commonConfigSummaryLabel || document.getElementById('commonConfigSummaryLabel');
+            if (!lbl) return;
+            const source = paramSourceType ? paramSourceType.value : 'simulation';
+            const mode = document.querySelector('input[name="csvUploadMode"]:checked')?.value || 'single';
+            const splitEl = paramSplit || document.getElementById('paramSplit');
+            const kFoldEl = paramKFold || document.getElementById('paramKFold');
+            const kEl = paramK || document.getElementById('paramK');
+            const normEl = paramNormalize || document.getElementById('paramNormalize');
+            const useSeedEl = paramUseSeed || document.getElementById('paramUseSeed');
+            const seedValEl = paramSeedVal || document.getElementById('paramSeedVal');
+
+            const splitPart = (source === 'upload' && mode === 'dual')
+                ? t('commonConfig.splitManual')
+                : `${splitEl ? splitEl.value : 80}%`;
+            const cvPart = (kFoldEl && kFoldEl.checked)
+                ? t('commonConfig.cvOnFmt', { k: kEl ? kEl.value : 5 })
+                : t('commonConfig.cvOff');
+            const normPart = (normEl && normEl.checked)
+                ? t('commonConfig.normOn')
+                : t('commonConfig.normOff');
+            const parsedSeed = seedValEl ? parseInt(seedValEl.value, 10) : 42;
+            const seedPart = (useSeedEl && useSeedEl.checked)
+                ? t('commonConfig.seedOnFmt', { seed: Number.isNaN(parsedSeed) ? 42 : parsedSeed })
+                : t('commonConfig.seedOff');
+
+            lbl.innerText = `${splitPart} / ${cvPart} / ${normPart} / ${seedPart}`;
+        }
+
         function syncUploadModeUI() {
             const source = paramSourceType ? paramSourceType.value : 'simulation';
             const mode = document.querySelector('input[name="csvUploadMode"]:checked')?.value || 'single';
@@ -2850,6 +2943,7 @@
                     splitRangeBox.classList.remove('hidden');
                 }
             }
+            updateCommonConfigSummary();
         }
 
         // サンプルデータCSVの生成（オフライン完全対応・データ形式確認用）
@@ -2886,7 +2980,10 @@
 
         function setupEventHandlers() {
             paramSamples.addEventListener('input', () => valSamples.innerText = paramSamples.value);
-            paramSplit.addEventListener('input', () => valSplit.innerText = `${paramSplit.value}%`);
+            paramSplit.addEventListener('input', () => {
+                valSplit.innerText = `${paramSplit.value}%`;
+                updateCommonConfigSummary();
+            });
             paramEpochs.addEventListener('input', () => {
                 valEpochs.innerText = paramEpochs.value;
                 updateSingleConfigSummary();
@@ -2894,7 +2991,15 @@
             paramOptimizer.addEventListener('change', updateSingleConfigSummary);
             paramLR.addEventListener('change', updateSingleConfigSummary);
             paramBatch.addEventListener('change', updateSingleConfigSummary);
-            paramK.addEventListener('input', () => valK.innerText = paramK.value);
+            paramSearchType.addEventListener('change', updateTuneConfigSummary);
+            paramTuneTrials.addEventListener('change', updateTuneConfigSummary);
+            paramTuneEpochs.addEventListener('change', updateTuneConfigSummary);
+            paramAutoSaveAll.addEventListener('change', updateTuneConfigSummary);
+            paramK.addEventListener('input', () => {
+                valK.innerText = paramK.value;
+                updateCommonConfigSummary();
+            });
+            paramNormalize.addEventListener('change', updateCommonConfigSummary);
             
             if (paramUseSeed) {
                 paramUseSeed.addEventListener('change', () => {
@@ -2902,10 +3007,17 @@
                     if (seedInputArea) seedInputArea.style.opacity = active ? '1' : '0.4';
                     if (paramSeedVal) paramSeedVal.disabled = !active;
                     if (btnRandomizeSeed) btnRandomizeSeed.disabled = !active;
+                    updateCommonConfigSummary();
                 });
             }
+            if (paramSeedVal) {
+                paramSeedVal.addEventListener('input', updateCommonConfigSummary);
+            }
             if (btnRandomizeSeed && paramSeedVal) {
-                btnRandomizeSeed.addEventListener('click', () => { paramSeedVal.value = Math.floor(Math.random() * 100000); });
+                btnRandomizeSeed.addEventListener('click', () => {
+                    paramSeedVal.value = Math.floor(Math.random() * 100000);
+                    updateCommonConfigSummary();
+                });
             }
 
             paramKFold.addEventListener('change', () => {
@@ -2916,6 +3028,7 @@
                     kFoldConfigArea.classList.add('hidden');
                     if (holdoutNoteArea) holdoutNoteArea.classList.remove('hidden');
                 }
+                updateCommonConfigSummary();
             });
 
             // アップロード方式ラジオボタン
@@ -2980,11 +3093,8 @@
 
             trainBtn.addEventListener('click', () => runTrainingOrTuning(false));
             tuneBtn.addEventListener('click', () => runTrainingOrTuning(true));
-            if (tuneBtnHeader) {
-                tuneBtnHeader.addEventListener('click', () => {
-                    switchTab('train');
-                    runTrainingOrTuning(true);
-                });
+            if (easyModeBtn) {
+                easyModeBtn.addEventListener('click', runEasyMode);
             }
             resetDemoBtn.addEventListener('click', resetSimulation);
             exportModelBtn.addEventListener('click', downloadModelPackage);
@@ -3841,6 +3951,47 @@
             }
         }
 
+        // お手軽モード: 現在のデータソースを維持したままデフォルト設定で単一設定実行モードを実行
+        // （将来的に各設定項目を1つずつガイドしながら進められるウィザードへ拡張予定）
+        function runEasyMode() {
+            if (isTraining) return;
+            switchTab('train');
+
+            // 単一設定項目をデフォルトへ戻す
+            if (paramOptimizer) paramOptimizer.value = 'adam';
+            if (paramLR) paramLR.value = '0.001';
+            if (paramBatch) paramBatch.value = '16';
+            if (paramEpochs) {
+                paramEpochs.value = 100;
+                if (valEpochs) valEpochs.innerText = '100';
+            }
+            updateSingleConfigSummary();
+
+            // 共通設定項目をデフォルトへ戻す
+            if (paramSplit) {
+                paramSplit.value = 80;
+                if (valSplit) valSplit.innerText = '80%';
+            }
+            if (paramKFold) paramKFold.checked = true;
+            if (kFoldConfigArea) kFoldConfigArea.classList.remove('hidden');
+            if (holdoutNoteArea) holdoutNoteArea.classList.add('hidden');
+            if (paramK) {
+                paramK.value = 5;
+                if (valK) valK.innerText = '5';
+            }
+            if (paramNormalize) paramNormalize.checked = true;
+            if (paramUseSeed) paramUseSeed.checked = true;
+            if (paramSeedVal) {
+                paramSeedVal.value = 42;
+                paramSeedVal.disabled = false;
+            }
+            if (seedInputArea) seedInputArea.style.opacity = '1';
+            if (btnRandomizeSeed) btnRandomizeSeed.disabled = false;
+            updateCommonConfigSummary();
+
+            runTrainingOrTuning(false);
+        }
+
         // 訓練または自動最適化のオーケストレーター
         async function runTrainingOrTuning(isTuningMode = false) {
             if (isTraining) return;
@@ -3858,7 +4009,8 @@
 
             isTraining = true;
             trainBtn.disabled = true; tuneBtn.disabled = true;
-            if (tuneBtnHeader) tuneBtnHeader.disabled = true;
+            if (easyModeBtn) easyModeBtn.disabled = true;
+            if (resetDemoBtn) resetDemoBtn.disabled = true;
             exportArea.classList.add('hidden'); epochProgressText.classList.remove('hidden');
 
             lastDatasetCounts = {
@@ -3915,7 +4067,8 @@
                     updateStatusError(err, 'err.trainFailedPrefix');
                 } finally {
                     isTraining = false; trainBtn.disabled = false; tuneBtn.disabled = false;
-                    if (tuneBtnHeader) tuneBtnHeader.disabled = false;
+                    if (easyModeBtn) easyModeBtn.disabled = false;
+                    if (resetDemoBtn) resetDemoBtn.disabled = false;
                 }
 
             } else {
@@ -4062,7 +4215,8 @@
                     updateStatusError(err, 'err.tuneFailedPrefix');
                 } finally {
                     isTraining = false; trainBtn.disabled = false; tuneBtn.disabled = false;
-                    if (tuneBtnHeader) tuneBtnHeader.disabled = false;
+                    if (easyModeBtn) easyModeBtn.disabled = false;
+                    if (resetDemoBtn) resetDemoBtn.disabled = false;
                 }
             }
         }
@@ -4527,6 +4681,8 @@
             renderLoaderUI();
             renderStatusBadge();
             updateSingleConfigSummary();
+            updateTuneConfigSummary();
+            updateCommonConfigSummary();
             renderUploadFileNames();
             refreshColumnMappingLanguage();
             renderDatasetCounts();
@@ -4578,6 +4734,7 @@
             if (paramTuneTrials) paramTuneTrials.value = '8';
             if (paramTuneEpochs) paramTuneEpochs.value = '50';
             if (paramAutoSaveAll) paramAutoSaveAll.checked = true;
+            updateTuneConfigSummary();
 
             // 単一設定実行モード設定の独立初期化
             paramOptimizer.value = 'adam';
@@ -4585,6 +4742,7 @@
             paramBatch.value = '16';
             paramEpochs.value = 100; valEpochs.innerText = '100';
             updateSingleConfigSummary();
+            updateCommonConfigSummary();
 
             // CSV読込状態の初期化
             if (paramFileInput) paramFileInput.value = '';
