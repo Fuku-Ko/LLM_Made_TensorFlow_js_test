@@ -1,0 +1,118 @@
+name: Publish App to main
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_message:
+        description: 'コミットメッセージ（空欄の場合は自動設定）'
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: '差分確認のみ行う（main への push はしない）'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-to-main
+  cancel-in-progress: false
+
+jobs:
+  publish-main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Sync selected public files from dev to main
+        env:
+          INPUT_COMMIT_MESSAGE: ${{ inputs.commit_message }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          git fetch origin main dev
+          DEV_SHA=$(git rev-parse --short origin/dev)
+          MAIN_BEFORE_SHA=$(git rev-parse --short HEAD)
+
+          PUBLIC_FILES=("index.html" "README.md" "LICENSE")
+          WORKFLOW_FILES=(".github/workflows/update-libs.yml" ".github/workflows/publish-main.yml")
+
+          CHANGED_COUNT=0
+          TABLE_ROWS=""
+
+          for f in "${PUBLIC_FILES[@]}"; do
+            if git diff --quiet HEAD origin/dev -- "$f"; then
+              STATUS="変更なし"
+            else
+              CHANGED_COUNT=$((CHANGED_COUNT + 1))
+              if [ "$INPUT_DRY_RUN" = "true" ]; then
+                STATUS="更新あり (dry-run)"
+              else
+                STATUS="更新反映"
+              fi
+            fi
+            TABLE_ROWS="${TABLE_ROWS}| \`${f}\` | ${STATUS} |"$'\n'
+          done
+
+          WF_DIFF_FILES=()
+          for wf in "${WORKFLOW_FILES[@]}"; do
+            if ! git diff --quiet HEAD origin/dev -- "$wf"; then
+              WF_DIFF_FILES+=("$wf")
+            fi
+          done
+
+          if [ "$CHANGED_COUNT" -eq 0 ]; then
+            echo "No differences found in public files between main and origin/dev."
+            RESULT_NOTE="公開対象ファイルに \`dev\` との差分はありませんでした（コミットなし）。"
+          elif [ "$INPUT_DRY_RUN" = "true" ]; then
+            echo "Dry-run mode enabled. Skipping commit and push to main."
+            RESULT_NOTE="dry-run モードのため、\`main\` ブランチへのコミット・プッシュは行いませんでした。"
+          else
+            git checkout origin/dev -- "${PUBLIC_FILES[@]}"
+
+            if [ -n "${INPUT_COMMIT_MESSAGE// /}" ]; then
+              COMMIT_MSG="$INPUT_COMMIT_MESSAGE"
+            else
+              COMMIT_MSG="chore: publish updates from dev (${DEV_SHA})"
+            fi
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+            git commit -m "$COMMIT_MSG"
+            git pull --rebase origin main
+            git push origin main
+
+            NEW_MAIN_SHA=$(git rev-parse --short HEAD)
+            RESULT_NOTE="\`main\` ブランチへ反映しました（コミット: \`${NEW_MAIN_SHA}\` / メッセージ: \`${COMMIT_MSG}\`）。"
+          fi
+
+          {
+            echo "## \`dev\` → \`main\` 公開ファイル反映サマリー"
+            echo ""
+            echo "- **反映元 (\`origin/dev\`)**: \`${DEV_SHA}\`"
+            echo "- **実行前 \`main\`**: \`${MAIN_BEFORE_SHA}\`"
+            echo "- **結果**: ${RESULT_NOTE}"
+            echo ""
+            echo "| 公開対象ファイル | 判定 |"
+            echo "| :--- | :--- |"
+            printf "%s" "$TABLE_ROWS"
+            if [ "${#WF_DIFF_FILES[@]}" -gt 0 ]; then
+              echo ""
+              echo "> **Warning**: 以下のワークフロー定義ファイルに \`dev\` と \`main\` の間で未同期の差分があります。"
+              echo "> GitHub Actions の権限仕様上、ワークフロー自身から \`.github/workflows/*.yml\` は更新できないため、反映が必要な場合はローカルから手動で取り込んでください（手順は \`dev\` ブランチの \`.github/workflows/README.md\` を参照）。"
+              for wf in "${WF_DIFF_FILES[@]}"; do
+                echo "> - \`${wf}\`"
+              done
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
