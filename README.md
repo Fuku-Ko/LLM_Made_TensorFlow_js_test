@@ -107,6 +107,23 @@ test データの設定をユーザーの判断に委ねられるようにする
 
 train と val については一般的なk分割交差検証(アンサンブル学習)を実装しています。
 
+## リポジトリ構成
+
+```text
+.
+├── index.html                        # メインアプリケーション（単一HTML）
+├── README.md                         # 本ドキュメント
+├── LICENSE                           # MITライセンス
+├── scripts/
+│   └── update_libs.py                # CDNライブラリ自動更新・SRI計算スクリプト
+└── .github/
+    └── workflows/
+        ├── update-libs.yml           # 定期更新用 GitHub Actions ワークフロー
+        └── README.md                 # GitHub Actions ワークフロー運用ガイド
+```
+
+※ 自動更新の仕様・運用手順は [.github/workflows/README.md](.github/workflows/README.md) を参照してください。
+
 ## 主要な機能追加・修正の履歴
 
 （メモ：バージョン名は履歴のほかindex.htmlのヘッダーのみに付している）
