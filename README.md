@@ -107,6 +107,27 @@ test データの設定をユーザーの判断に委ねられるようにする
 
 train と val については一般的なk分割交差検証(アンサンブル学習)を実装しています。
 
+## リポジトリ構成
+
+```text
+.
+├── index.html                        # メインアプリケーション（単一HTML）
+├── README.md                         # 本ドキュメント
+├── LICENSE                           # MITライセンス
+├── .gitignore                        # Git追跡除外設定（OS・Pythonキャッシュ等）
+├── scripts/
+│   └── update_libs.py                # CDNライブラリ自動更新・SRI計算スクリプト
+└── .github/
+    └── workflows/
+        ├── update-libs.yml           # 定期更新用 GitHub Actions ワークフロー
+        └── README.md                 # GitHub Actions ワークフロー運用ガイド
+```
+
+- **ブランチ運用**:
+  - `main`: 公開用ブランチ（GitHub Pages 配信元・安定版）
+  - `dev`: 開発・外部CDNライブラリ定期自動更新用ブランチ
+- 自動更新の仕様・運用手順は [.github/workflows/README.md](.github/workflows/README.md) を参照してください。
+
 ## 主要な機能追加・修正の履歴
 
 （メモ：バージョン名は履歴のほかindex.htmlのヘッダーのみに付している）
@@ -121,4 +142,5 @@ train と val については一般的なk分割交差検証(アンサンブル�
 * 2026/12/22 オンライン版の外部CDN読込にSRI（integrity属性）と事前確認ステップを追加し、Version 2.1.0 としました。
 * 2026/12/22 オンライン版の事前確認画面に読み込むライブラリ名・バージョンを明記し、ボタン文言を修正して Version 2.1.1 としました。
 * 2026/12/31 ヘッダー上部ボタンを緑色の「お手軽モード」（デフォルト設定で単一設定実行）に変更し、設定Boxを「単一設定実行モード」「自動最適化モード」「共通設定」の順に再編（自動最適化・共通設定を折りたたみ収納）、初期化ボタンをUI最下部へ移動、Chart.js を 4.6.4 へ更新して Version 2.2.0 としました。
+* 2026/12/31 GitHub Actions による外部CDNライブラリ（TensorFlow.js / Chart.js / PapaParse）の `dev` ブランチ定期自動更新・SRI自動計算ワークフローおよび運用ガイドを追加しました。
 

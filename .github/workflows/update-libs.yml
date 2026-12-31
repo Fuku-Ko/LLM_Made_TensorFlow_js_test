@@ -1,0 +1,70 @@
+name: Auto-Update CDN Libraries
+
+on:
+  schedule:
+    # 毎週月曜 00:00 UTC (09:00 JST)
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      include_major:
+        description: 'メジャーバージョン更新も含める'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-update-cdn-libs
+  cancel-in-progress: false
+
+jobs:
+  update-libs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TARGET_BRANCH: dev
+
+    steps:
+      - name: Checkout dev branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check and update CDN libraries
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [ "${{ inputs.include_major }}" = "true" ]; then
+            EXTRA_ARGS+=(--include-major)
+          fi
+          python3 scripts/update_libs.py \
+            "${EXTRA_ARGS[@]}" \
+            --output-json /tmp/update_summary.json \
+            --summary-md "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit and push updates to dev
+        run: |
+          set -euo pipefail
+          HAS_UPDATES=$(python3 -c "import json; print('true' if json.load(open('/tmp/update_summary.json'))['has_updates'] else 'false')")
+          if [ "$HAS_UPDATES" != "true" ]; then
+            echo "No patch/minor library updates available."
+            exit 0
+          fi
+
+          COMMIT_MSG=$(python3 -c "import json; print(json.load(open('/tmp/update_summary.json'))['commit_message'])")
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add index.html README.md
+          git commit -m "$COMMIT_MSG"
+          git pull --rebase origin "$TARGET_BRANCH"
+          git push origin "$TARGET_BRANCH"
