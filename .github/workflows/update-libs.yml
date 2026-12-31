@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: auto-update-cdn-libs
@@ -24,15 +23,13 @@ jobs:
   update-libs:
     runs-on: ubuntu-latest
     env:
-      BASE_BRANCH: dev
-      PR_BRANCH: chore/auto-update-libs
-      GH_TOKEN: ${{ github.token }}
+      TARGET_BRANCH: dev
 
     steps:
       - name: Checkout dev branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ env.BASE_BRANCH }}
+          ref: ${{ env.TARGET_BRANCH }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -48,7 +45,7 @@ jobs:
             python3 scripts/update_libs.py --output-json /tmp/update_summary.json
           fi
 
-      - name: Create or update PR against dev
+      - name: Commit and push updates to dev
         run: |
           HAS_UPDATES=$(python3 -c "import json; print('true' if json.load(open('/tmp/update_summary.json'))['has_updates'] else 'false')")
           if [ "$HAS_UPDATES" != "true" ]; then
@@ -56,43 +53,16 @@ jobs:
             exit 0
           fi
 
-          PR_TITLE=$(python3 -c "
+          COMMIT_MSG=$(python3 -c "
           import json
           s = json.load(open('/tmp/update_summary.json'))
           parts = [f\"{u['display']} {u['to']}\" for u in s['updates']]
           print('chore: auto-update CDN libs (' + ', '.join(parts) + ')')
           ")
 
-          python3 -c "
-          import json
-          s = json.load(open('/tmp/update_summary.json'))
-          lines = ['## 自動更新されたライブラリ', '']
-          lines.append('| ライブラリ | 変更前 | 変更後 | SRI (SHA-384) |')
-          lines.append('| :--- | :---: | :---: | :--- |')
-          for u in s['updates']:
-              lines.append(f\"| {u['display']} (\`{u['pkg']}\`) | \`{u['from']}\` | \`{u['to']}\` | \`{u['sri']}\` |\")
-          if s['skipped_major']:
-              lines.append('')
-              lines.append('### スキップしたメジャー更新（手動確認推奨）')
-              for m in s['skipped_major']:
-                  lines.append(f\"- {m['display']}: \`{m['from']}\` -> \`{m['to']}\`\")
-          lines.append('')
-          lines.append('※ GitHub Actions により自動生成された PR です。動作を確認した上で \`dev\` へマージしてください。')
-          open('/tmp/pr_body.md', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
-          "
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git checkout -B "$PR_BRANCH"
           git add index.html README.md
-          git commit -m "$PR_TITLE"
-          git push --force origin "$PR_BRANCH"
-
-          EXISTING_PR=$(gh pr list --base "$BASE_BRANCH" --head "$PR_BRANCH" --state open --json number --jq '.[0].number // empty')
-          if [ -n "$EXISTING_PR" ]; then
-            gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body-file /tmp/pr_body.md
-            echo "Updated existing PR #$EXISTING_PR"
-          else
-            gh pr create --base "$BASE_BRANCH" --head "$PR_BRANCH" --title "$PR_TITLE" --body-file /tmp/pr_body.md
-          fi
+          git commit -m "$COMMIT_MSG"
+          git push origin "$TARGET_BRANCH"
