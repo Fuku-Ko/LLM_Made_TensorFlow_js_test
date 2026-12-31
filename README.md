@@ -107,13 +107,13 @@ test データの設定をユーザーの判断に委ねられるようにする
 
 train と val については一般的なk分割交差検証(アンサンブル学習)を実装しています。
 
-## ブランチ運用・ワークフロー管理
+## ブランチ運用・ワークフロー管理(開発用)
 
 - `main`: 公開用ブランチ（GitHub Pages 配信元・最小構成）
 - `dev`: 開発およびワークフロー管理用ブランチ
 - 開発・自動更新・公開反映などのワークフローの詳細は `dev` ブランチ（[`.github/workflows/README.md`](https://github.com/Fuku-Ko/LLM_Made_TensorFlow_js_test/blob/dev/.github/workflows/README.md)）を参照してください。
 
-## 主要な機能追加・修正の履歴
+## 主要な機能追加・修正の履歴(開発用)
 
 （メモ：バージョン名は履歴のほかindex.htmlのヘッダーのみに付している）
 
